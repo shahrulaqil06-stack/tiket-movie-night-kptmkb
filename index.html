@@ -638,8 +638,9 @@
         `);
       });
 
-      document.getElementById('adminEntranceQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(ENTRANCE_SECRET_CODE)}`;
-      lucide.createIcons();
+     const baseUrl = window.location.href.split('?')[0];
+const checkinUrl = `${baseUrl}?checkin=${ENTRANCE_SECRET_CODE}`;
+document.getElementById('adminEntranceQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(checkinUrl)}`;
     }
 
     function renderAdminLockMap() {
@@ -742,6 +743,44 @@
 
     renderMovieDetails();
     syncFromCloud();
+    async function handleAutoCheckInFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const checkinCode = params.get('checkin');
+
+  if (checkinCode === ENTRANCE_SECRET_CODE) {
+    // Bersihkan URL selepas dibaca
+    window.history.replaceState({}, document.title, window.location.pathname);
+
+    if (activeTicketRef) {
+      const idx = bookings.findIndex(b => b.ref === activeTicketRef);
+      if (idx !== -1) {
+        bookings[idx].status = 'Checked-In';
+        localStorage.setItem('kptm_bookings', JSON.stringify(bookings));
+        await postToCloud({ action: 'checkIn', ref: activeTicketRef });
+      }
+      goToView('ticket');
+    } else {
+      // Jika pelajar guna browser lain / tiada rekod dalam telefon
+      const matrix = prompt('Masukkan No. Matrik anda untuk pengesahan tiket:');
+      if (matrix) {
+        await syncFromCloud();
+        const found = bookings.find(b => b.id.toUpperCase() === matrix.trim().toUpperCase());
+        if (found) {
+          found.status = 'Checked-In';
+          activeTicketRef = found.ref;
+          localStorage.setItem('kptm_active_ticket', found.ref);
+          localStorage.setItem('kptm_bookings', JSON.stringify(bookings));
+          await postToCloud({ action: 'checkIn', ref: found.ref });
+          goToView('ticket');
+        } else {
+          alert('Tempahan untuk No. Matrik tersebut tidak ditemui.');
+        }
+      }
+    }
+  }
+}
+
+handleAutoCheckInFromUrl();
     lucide.createIcons();
   </script>
 </body>
