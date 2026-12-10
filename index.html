@@ -3,30 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>KPTM KB Cinema - Tempahan Tiket Movie Night</title>
+  <title>KPTM KB Cinema - Movie Night</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- Library Pengimbas QR Kamera -->
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #090D16;
+      font-family: 'Outfit', sans-serif;
+      background-color: #05050A;
       color: #F8FAFC;
       -webkit-tap-highlight-color: transparent;
     }
+    /* Efek Layar Melengkung Neon */
     .cinema-screen {
-      height: 28px;
+      height: 30px;
       border-top: 4px solid #38BDF8;
       border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-      box-shadow: 0 -12px 30px -5px rgba(56, 189, 248, 0.45);
+      box-shadow: 0 -15px 35px -2px rgba(56, 189, 248, 0.5);
     }
     .seat-row-grid {
       display: grid;
       grid-template-columns: 18px repeat(2, minmax(0, 1fr)) 12px repeat(4, minmax(0, 1fr)) 12px repeat(2, minmax(0, 1fr)) 18px;
       gap: 4px;
       align-items: center;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
     .ticket-notch { position: relative; }
     .ticket-notch::before, .ticket-notch::after {
@@ -35,125 +41,133 @@
       top: -12px;
       width: 24px;
       height: 24px;
-      background-color: #090D16;
+      background-color: #05050A;
       border-radius: 50%;
     }
     .ticket-notch::before { left: -12px; }
     .ticket-notch::after { right: -12px; }
+    @keyframes floatBlob {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(15px, -20px) scale(1.08); }
+    }
+    .animate-blob { animation: floatBlob 8s infinite ease-in-out; }
     ::-webkit-scrollbar { width: 4px; height: 4px; }
-    ::-webkit-scrollbar-track { background: #0F172A; }
+    ::-webkit-scrollbar-track { background: #090D16; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 99px; }
   </style>
 </head>
-<body class="min-h-screen flex justify-center bg-[#05070B]">
+<body class="min-h-screen flex justify-center bg-[#020205] selection:bg-rose-500 selection:text-white">
 
-  <div class="w-full max-w-md min-h-screen bg-[#090D16] relative shadow-2xl border-x border-slate-800/60 flex flex-col overflow-x-hidden">
+  <div class="w-full max-w-md min-h-screen bg-[#05050A] relative shadow-2xl border-x border-white/5 flex flex-col overflow-x-hidden">
+    
+    <!-- Background Ambient Glows (Viral Modern Look) -->
+    <div class="fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-md h-screen pointer-events-none overflow-hidden z-0">
+      <div class="absolute -top-24 -left-20 w-72 h-72 bg-rose-600/20 rounded-full blur-[90px] animate-blob"></div>
+      <div class="absolute top-1/3 -right-20 w-72 h-72 bg-indigo-600/20 rounded-full blur-[90px] animate-blob" style="animation-delay: 2s;"></div>
+    </div>
 
     <!-- Top Header -->
-    <header class="sticky top-0 z-30 backdrop-blur-xl bg-[#090D16]/80 border-b border-slate-800/70 px-4 py-3 flex items-center justify-between">
+    <header class="sticky top-0 z-30 backdrop-blur-2xl bg-[#05050A]/75 border-b border-white/10 px-4 py-3.5 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <button id="backBtn" onclick="goBack()" class="hidden p-1.5 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-200 transition">
-          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        <button id="backBtn" onclick="goBack()" class="hidden p-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-white transition active:scale-90">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
         </button>
         <div>
-          <span class="text-[10px] font-bold tracking-widest uppercase text-rose-500 block">KPTM Kota Bharu</span>
-          <h1 id="headerTitle" class="text-sm font-bold text-white leading-tight">Movie Night Auditorium</h1>
+          <span class="text-[10px] font-extrabold tracking-[0.2em] uppercase bg-gradient-to-r from-rose-400 to-amber-300 bg-clip-text text-transparent block">KPTM Kota Bharu</span>
+          <h1 id="headerTitle" class="text-sm font-bold text-white leading-tight">Movie Night</h1>
         </div>
       </div>
       <div class="flex items-center gap-2">
-        <button onclick="openAdminModal()" class="text-[11px] text-amber-400 hover:text-amber-300 bg-amber-500/10 px-2.5 py-1 rounded-full border border-amber-500/30 flex items-center gap-1 font-semibold">
+        <div id="syncIndicator" class="hidden w-2 h-2 rounded-full bg-amber-400 animate-ping" title="Menyegerak data..."></div>
+        <button onclick="openAdminModal()" class="text-[11px] text-amber-300 hover:text-amber-200 bg-amber-500/10 px-3 py-1.5 rounded-full border border-amber-500/25 flex items-center gap-1.5 font-semibold transition active:scale-95">
           <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Admin
-        </button>
-        <button onclick="resetDemo()" title="Reset Demo" class="text-[11px] text-slate-400 hover:text-white bg-slate-800/60 px-2.5 py-1 rounded-full border border-slate-700/50">
-          Reset
         </button>
       </div>
     </header>
 
     <!-- ==================== VIEW 1: POSTER MOVIE HARI INI ==================== -->
-    <main id="view-home" class="flex-1 p-4 pb-10 space-y-6">
+    <main id="view-home" class="relative z-10 flex-1 p-4 pb-10 space-y-5">
       <div class="flex items-center justify-between">
-        <span class="inline-flex items-center gap-1.5 text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3 py-1 rounded-full">
+        <span class="inline-flex items-center gap-2 text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3 py-1.5 rounded-full">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
           Tayangan Malam Ini
         </span>
-        <span class="text-xs text-slate-400 font-medium">Kemasukan: RM 1.00</span>
+        <span class="text-xs font-bold text-white bg-white/5 px-3 py-1.5 rounded-full border border-white/10">RM 1.00 / Tiket</span>
       </div>
 
       <!-- Movie Poster Card -->
-      <div onclick="goToView('seats')" class="group relative rounded-3xl overflow-hidden cursor-pointer border border-slate-700/60 shadow-2xl shadow-rose-950/20 transition-transform active:scale-[0.98]">
-        <div class="absolute -inset-4 bg-gradient-to-tr from-rose-600/30 via-indigo-600/20 to-amber-500/20 blur-2xl opacity-70 group-hover:opacity-100 transition"></div>
-        
+      <div onclick="goToView('seats')" class="group relative rounded-[2rem] overflow-hidden cursor-pointer border border-white/15 shadow-2xl shadow-rose-950/30 transition-all duration-300 active:scale-[0.98]">
         <div class="relative aspect-[3/4] w-full bg-slate-900 overflow-hidden">
-          <img id="homePosterImg" src="" alt="Poster Movie Night" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 opacity-90" />
-          <div class="absolute inset-0 bg-gradient-to-t from-[#090D16] via-[#090D16]/40 to-transparent"></div>
+          <img id="homePosterImg" src="" alt="Poster Movie" class="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
+          <div class="absolute inset-0 bg-gradient-to-t from-[#05050A] via-[#05050A]/30 to-transparent"></div>
 
           <div class="absolute top-4 left-4 right-4 flex justify-between items-start">
-            <span id="homeDurationBadge" class="px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-md text-[11px] font-bold text-amber-400 border border-amber-400/30">
-              PG-13 • 2J 15M
-            </span>
-            <span class="px-2.5 py-1 rounded-lg bg-rose-600 text-[11px] font-bold text-white shadow-lg">
-              RM 1 / Kerusi
+            <span class="px-3 py-1 rounded-full bg-black/50 backdrop-blur-md text-[11px] font-bold text-amber-300 border border-white/10">
+              AUDITORIUM KPTM KB
             </span>
           </div>
 
           <div class="absolute bottom-0 left-0 right-0 p-5 space-y-3">
             <div>
-              <p id="homeGenreText" class="text-xs font-semibold text-sky-400 uppercase tracking-wider mb-1">Aksi • Sci-Fi</p>
-              <h2 id="homeMovieTitle" class="text-2xl font-extrabold text-white tracking-tight leading-snug">INTERSTELLAR</h2>
+              <p id="homeGenreText" class="text-xs font-bold text-sky-400 uppercase tracking-widest mb-1"></p>
+              <h2 id="homeMovieTitle" class="text-2xl font-black text-white tracking-tight leading-none"></h2>
             </div>
 
-            <div class="grid grid-cols-2 gap-2 text-xs text-slate-300 pt-1">
-              <div class="flex items-center gap-1.5 bg-white/5 backdrop-blur-md px-2.5 py-2 rounded-xl border border-white/10">
-                <i data-lucide="calendar" class="w-4 h-4 text-rose-400"></i>
-                <span id="homeTimeText">Malam Ini, 8:30 PM</span>
+            <div class="flex items-center gap-2 text-xs text-slate-200 pt-1">
+              <div class="flex items-center gap-1.5 bg-white/10 backdrop-blur-md px-3 py-2 rounded-xl border border-white/10">
+                <i data-lucide="clock" class="w-3.5 h-3.5 text-rose-400"></i>
+                <span id="homeTimeText"></span>
               </div>
-              <div class="flex items-center gap-1.5 bg-white/5 backdrop-blur-md px-2.5 py-2 rounded-xl border border-white/10">
-                <i data-lucide="map-pin" class="w-4 h-4 text-sky-400"></i>
-                <span>Auditorium KPTM KB</span>
+              <div class="flex items-center gap-1.5 bg-white/10 backdrop-blur-md px-3 py-2 rounded-xl border border-white/10">
+                <i data-lucide="users" class="w-3.5 h-3.5 text-sky-400"></i>
+                <span>160 Kerusi</span>
               </div>
             </div>
 
-            <div class="pt-2">
-              <div class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-600 to-rose-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-rose-600/30 group-hover:brightness-110 transition">
-                <span>Tekan Untuk Pilih Kerusi</span>
-                <i data-lucide="armchair" class="w-4 h-4"></i>
+            <div class="pt-1">
+              <div class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-600 via-rose-500 to-pink-600 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-rose-600/30 group-hover:brightness-110 transition">
+                <span>Pilih Tempat Duduk</span>
+                <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition"></i>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Butang Semak Tiket Sedia Ada (Jika pelajar sudah tempah) -->
-      <div id="existingTicketBanner" class="hidden bg-emerald-950/40 border border-emerald-500/30 rounded-2xl p-4 flex items-center justify-between">
+      <!-- Banner Tiket Aktif -->
+      <div id="existingTicketBanner" class="hidden glass-card rounded-2xl p-4 flex items-center justify-between border-emerald-500/30">
         <div>
-          <p class="text-xs font-bold text-emerald-400">Anda Mempunyai E-Tiket Aktif</p>
-          <p class="text-[11px] text-slate-400">Klik untuk imbas QR di pintu masuk.</p>
+          <p class="text-xs font-bold text-emerald-400">E-Tiket Aktif Ditemui</p>
+          <p class="text-[11px] text-slate-400">Tekan untuk imbas QR pintu masuk.</p>
         </div>
-        <button onclick="goToView('ticket')" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">
+        <button onclick="goToView('ticket')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition">
           Buka Tiket
         </button>
       </div>
     </main>
 
     <!-- ==================== VIEW 2: PILIHAN KERUSI (2x4x2 x 20 BARIS) ==================== -->
-    <main id="view-seats" class="hidden flex-1 flex flex-col pb-28">
-      <div class="px-4 py-3 bg-slate-900/50 border-b border-slate-800/80 flex justify-between items-center">
+    <main id="view-seats" class="hidden relative z-10 flex-1 flex flex-col pb-28">
+      <div class="px-4 py-3 glass-card border-x-0 border-t-0 flex justify-between items-center">
         <div>
-          <h2 id="seatMovieTitle" class="text-sm font-bold text-white">INTERSTELLAR</h2>
-          <p class="text-[11px] text-slate-400">Auditorium KPTM KB • <span id="availableCount" class="text-emerald-400 font-semibold"></span></p>
+          <h2 id="seatMovieTitle" class="text-sm font-bold text-white"></h2>
+          <p class="text-[11px] text-slate-400">Susunan 2x4x2 • <span id="availableCount" class="text-emerald-400 font-semibold"></span></p>
         </div>
       </div>
 
-      <div class="flex justify-center gap-5 py-3 px-4 text-[11px] text-slate-300 border-b border-slate-800/50">
+      <!-- Petunjuk Warna Jantina -->
+      <div class="flex flex-wrap justify-center gap-x-4 gap-y-2 py-3 px-4 text-[11px] text-slate-300 border-b border-white/5 bg-white/[0.01]">
         <div class="flex items-center gap-1.5">
-          <span class="w-3.5 h-3.5 rounded bg-slate-700 border border-slate-600 inline-block"></span> Tersedia
+          <span class="w-3.5 h-3.5 rounded bg-slate-800 border border-slate-600 inline-block"></span> Tersedia
         </div>
         <div class="flex items-center gap-1.5">
-          <span class="w-3.5 h-3.5 rounded bg-rose-500 shadow-sm shadow-rose-500/50 inline-block"></span> Dipilih
+          <span class="w-3.5 h-3.5 rounded bg-emerald-500 shadow-sm shadow-emerald-500/50 inline-block"></span> Dipilih
         </div>
         <div class="flex items-center gap-1.5">
-          <span class="w-3.5 h-3.5 rounded bg-slate-800/40 border border-slate-800 inline-flex items-center justify-center text-[8px] text-slate-600">✕</span> Penuh
+          <span class="w-3.5 h-3.5 rounded bg-sky-500/80 border border-sky-400 inline-block"></span> Lelaki
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="w-3.5 h-3.5 rounded bg-pink-500/80 border border-pink-400 inline-block"></span> Perempuan
         </div>
       </div>
 
@@ -164,30 +178,20 @@
         </div>
 
         <div class="seat-row-grid mb-2 text-[9px] text-slate-500 font-semibold text-center uppercase">
-          <span></span>
-          <span class="col-span-2">Kiri (2)</span>
-          <span></span>
-          <span class="col-span-4">Tengah (4)</span>
-          <span></span>
-          <span class="col-span-2">Kanan (2)</span>
-          <span></span>
+          <span></span><span class="col-span-2">Kiri</span><span></span><span class="col-span-4">Tengah</span><span></span><span class="col-span-2">Kanan</span><span></span>
         </div>
 
         <div id="seat-map" class="space-y-1.5"></div>
-
-        <div class="text-center mt-5 text-[10px] text-slate-500 uppercase tracking-widest">
-          — Bahagian Belakang Auditorium (Baris T) —
-        </div>
       </div>
 
-      <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-[#0F172A]/95 backdrop-blur-xl border-t border-slate-800 p-4 z-30">
+      <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-[#0A0A12]/90 backdrop-blur-2xl border-t border-white/10 p-4 z-30">
         <div class="flex items-center justify-between gap-3">
           <div class="min-w-0">
             <p class="text-[11px] text-slate-400">Kerusi Dipilih (<span id="selectedCount">0</span>)</p>
             <p id="selectedList" class="text-sm font-bold text-white truncate">Tiada kerusi dipilih</p>
           </div>
           <button id="proceedSeatBtn" onclick="goToView('confirm')" disabled
-            class="shrink-0 px-5 py-3 rounded-xl bg-rose-600 disabled:bg-slate-800 disabled:text-slate-500 text-white font-bold text-xs shadow-lg shadow-rose-600/20 transition flex items-center gap-2">
+            class="shrink-0 px-5 py-3 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 text-white font-bold text-xs shadow-lg shadow-rose-600/20 transition flex items-center gap-2">
             <span>Teruskan • RM <span id="totalPriceBtn">0</span></span>
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </button>
@@ -195,313 +199,276 @@
       </div>
     </main>
 
-    <!-- ==================== VIEW 3: PENGESAHAN KEHADIRAN PELAJAR ==================== -->
-    <main id="view-confirm" class="hidden flex-1 p-4 pb-10 space-y-5">
-      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-3">
-        <div class="flex justify-between items-center border-b border-slate-800 pb-3">
-          <div>
-            <span class="text-[10px] uppercase tracking-wider text-rose-400 font-bold">Ringkasan Tempahan</span>
-            <h3 class="text-sm font-bold text-white">Auditorium KPTM Kota Bharu</h3>
-          </div>
-          <span id="confirmTotalBadge" class="px-3 py-1 rounded-lg bg-rose-500/15 text-rose-400 font-extrabold text-sm border border-rose-500/20">RM 1.00</span>
-        </div>
-        <div class="flex justify-between text-xs">
-          <span class="text-slate-400">Nombor Kerusi:</span>
-          <span id="confirmSeatsText" class="font-bold text-sky-400">-</span>
+    <!-- ==================== VIEW 3: MAKLUMAT PERIBADI & JANTINA ==================== -->
+    <main id="view-confirm" class="hidden relative z-10 flex-1 p-4 pb-10 space-y-5">
+      <div class="glass-card rounded-2xl p-4 space-y-2">
+        <div class="flex justify-between items-center">
+          <span class="text-xs text-slate-400">Kerusi Dipilih: <strong id="confirmSeatsText" class="text-emerald-400"></strong></span>
+          <span id="confirmTotalBadge" class="px-3 py-1 rounded-lg bg-rose-500/20 text-rose-400 font-extrabold text-xs">RM 1.00</span>
         </div>
       </div>
 
       <form id="attendanceForm" onsubmit="handleConfirmSubmit(event)" class="space-y-4">
         <h3 class="text-sm font-bold text-white flex items-center gap-2">
-          <i data-lucide="user-check" class="w-4 h-4 text-emerald-400"></i>
-          Pengesahan Kehadiran Pelajar
+          <i data-lucide="user-check" class="w-4 h-4 text-sky-400"></i>
+          Maklumat Peribadi Pelajar
         </h3>
 
+        <!-- Pilihan Jantina (Menentukan Warna Kerusi) -->
         <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1.5">Nama Penuh Pelajar</label>
-          <input type="text" id="studentName" required placeholder="Contoh: Muhammad Amirul Hakim"
-            class="w-full px-3.5 py-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-500" />
+          <label class="block text-xs font-medium text-slate-300 mb-2">Jantina (Untuk Pengasingan Tempat Duduk)</label>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="cursor-pointer">
+              <input type="radio" name="gender" value="Lelaki" required class="peer sr-only" />
+              <div class="p-3 rounded-xl glass-card border border-white/10 peer-checked:bg-sky-500/20 peer-checked:border-sky-400 text-center transition">
+                <span class="text-sm font-bold text-sky-400 block">Lelaki</span>
+                <span class="text-[10px] text-slate-400">Kerusi Warna Biru</span>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="gender" value="Perempuan" required class="peer sr-only" />
+              <div class="p-3 rounded-xl glass-card border border-white/10 peer-checked:bg-pink-500/20 peer-checked:border-pink-400 text-center transition">
+                <span class="text-sm font-bold text-pink-400 block">Perempuan</span>
+                <span class="text-[10px] text-slate-400">Kerusi Warna Pink</span>
+              </div>
+            </label>
+          </div>
         </div>
 
         <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1.5">No. ID Pelajar / Matrik KPTM</label>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">Nama Penuh</label>
+          <input type="text" id="studentName" required placeholder="Contoh: Muhammad Amirul"
+            class="w-full px-3.5 py-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">No. Matrik KPTM</label>
           <input type="text" id="studentId" required placeholder="Contoh: KBJ240812345"
-            class="w-full px-3.5 py-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white uppercase placeholder-slate-500 focus:outline-none focus:border-rose-500" />
+            class="w-full px-3.5 py-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white uppercase placeholder-slate-500 focus:outline-none focus:border-rose-500" />
         </div>
 
         <div>
           <label class="block text-xs font-medium text-slate-300 mb-1.5">No. Telefon (WhatsApp)</label>
           <input type="tel" id="studentPhone" required placeholder="Contoh: 019-1234567"
-            class="w-full px-3.5 py-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-500" />
+            class="w-full px-3.5 py-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-500" />
         </div>
 
-        <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-900/60 border border-slate-800 cursor-pointer">
-          <input type="checkbox" required class="mt-0.5 accent-rose-500 rounded" />
-          <span class="text-xs text-slate-300 leading-relaxed">
-            Saya mengesahkan akan hadir ke Auditorium KPTM Kota Bharu 15 minit sebelum tayangan bermula.
-          </span>
-        </label>
-
-        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-rose-600 to-rose-500 text-white font-bold text-sm shadow-lg shadow-rose-600/25 hover:brightness-110 transition flex items-center justify-center gap-2">
-          <span>Sahkan & Bayar Melalui QR</span>
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 text-white font-bold text-sm shadow-lg shadow-rose-600/25 hover:brightness-110 transition flex items-center justify-center gap-2">
+          <span>Teruskan ke Pembayaran QR</span>
           <i data-lucide="qr-code" class="w-4 h-4"></i>
         </button>
       </form>
     </main>
 
-    <!-- ==================== VIEW 4: PEMBAYARAN QR CODE (RM1) ==================== -->
-    <main id="view-payment" class="hidden flex-1 p-4 pb-10 space-y-5">
+    <!-- ==================== VIEW 4: PEMBAYARAN QR CODE ==================== -->
+    <main id="view-payment" class="hidden relative z-10 flex-1 p-4 pb-10 space-y-5">
       <div class="text-center space-y-1">
         <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-400 bg-amber-400/10 px-3 py-1 rounded-full border border-amber-400/20">
           <i data-lucide="clock" class="w-3.5 h-3.5"></i>
-          Kerusi dikunci selama <span id="timerText">05:00</span>
+          Masa berbaki: <span id="timerText">05:00</span>
         </span>
-        <h2 class="text-lg font-extrabold text-white pt-2">Imbas QR Untuk Membayar</h2>
-        <p class="text-xs text-slate-400">Sokong semua aplikasi Bank & E-Wallet (DuitNow QR)</p>
+        <h2 class="text-lg font-extrabold text-white pt-2">Imbas DuitNow QR</h2>
       </div>
 
-      <div class="bg-white rounded-3xl p-5 text-center shadow-2xl max-w-[300px] mx-auto border-4 border-pink-600/90">
-        <div class="flex items-center justify-center gap-1.5 mb-3">
-          <span class="px-2.5 py-0.5 rounded-full bg-pink-600 text-white text-[11px] font-extrabold tracking-wide">DuitNow QR</span>
+      <div class="bg-white rounded-3xl p-5 text-center shadow-2xl max-w-[290px] mx-auto border-4 border-pink-600">
+        <span class="px-3 py-0.5 rounded-full bg-pink-600 text-white text-[11px] font-extrabold">DuitNow QR</span>
+        <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200 inline-block my-3">
+          <img id="paymentQrImg" src="" alt="DuitNow QR" class="w-44 h-44 mx-auto" />
         </div>
-        <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200 inline-block">
-          <img id="paymentQrImg" src="" alt="DuitNow QR Code" class="w-44 h-44 mx-auto" />
-        </div>
-        <div class="mt-3 pt-3 border-t border-slate-200">
-          <p class="text-[11px] font-semibold text-slate-500 uppercase">Penerima</p>
-          <p class="text-xs font-extrabold text-slate-900">MPP / KELAB AUDITORIUM KPTM KB</p>
-          <p class="text-2xl font-black text-pink-600 mt-1" id="qrAmountDisplay">RM 1.00</p>
-        </div>
+        <p class="text-xs font-extrabold text-slate-900">AUDITORIUM KPTM KOTA BHARU</p>
+        <p class="text-2xl font-black text-pink-600 mt-1" id="qrAmountDisplay">RM 1.00</p>
       </div>
 
-      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-3">
-        <button onclick="completePayment()" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2">
-          <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-          <span>Saya Sudah Bayar & Jana E-Tiket</span>
-        </button>
-      </div>
+      <button id="confirmPayBtn" onclick="completePayment()" class="w-full max-w-[290px] mx-auto block py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/25 transition">
+        Saya Sudah Bayar & Jana Tiket
+      </button>
     </main>
 
     <!-- ==================== VIEW 5: E-TIKET & IMBAS QR PINTU MASUK ==================== -->
-    <main id="view-ticket" class="hidden flex-1 p-4 pb-10 space-y-5">
-      <div class="text-center space-y-1">
-        <h2 class="text-lg font-extrabold text-white">E-Tiket Anda</h2>
-        <p class="text-xs text-slate-400">Sila imbas QR di pintu masuk Auditorium untuk pengesahan.</p>
-      </div>
-
-      <div class="bg-slate-900 rounded-3xl overflow-hidden border border-slate-700/70 shadow-2xl max-w-[330px] mx-auto">
-        <div class="bg-gradient-to-br from-rose-600 to-indigo-700 p-5 text-white">
+    <main id="view-ticket" class="hidden relative z-10 flex-1 p-4 pb-10 space-y-5">
+      <div class="bg-slate-900/90 rounded-3xl overflow-hidden border border-white/15 shadow-2xl max-w-[330px] mx-auto">
+        <div class="bg-gradient-to-br from-rose-600 via-pink-600 to-indigo-700 p-5 text-white">
           <div class="flex justify-between items-start">
             <div>
-              <span class="text-[10px] font-bold uppercase tracking-widest opacity-80">Pas Masuk Auditorium</span>
-              <h3 id="ticketMovieTitle" class="text-lg font-extrabold leading-tight mt-0.5">INTERSTELLAR</h3>
+              <span class="text-[10px] font-bold uppercase tracking-widest opacity-80">Pas Masuk Digital</span>
+              <h3 id="ticketMovieTitle" class="text-lg font-black leading-tight mt-0.5"></h3>
             </div>
-            <span class="px-2 py-1 rounded bg-black/30 text-[10px] font-bold">KPTM KB</span>
+            <span id="ticketGenderBadge" class="px-2.5 py-1 rounded-full bg-black/30 text-[10px] font-bold"></span>
           </div>
-          <p class="text-xs opacity-90 mt-2 flex items-center gap-1.5">
-            <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Auditorium KPTM Kota Bharu
-          </p>
         </div>
 
-        <div class="ticket-notch border-t-2 border-dashed border-slate-700 bg-slate-900 px-5 pt-5 pb-5 space-y-4">
+        <div class="ticket-notch border-t-2 border-dashed border-slate-700 px-5 pt-5 pb-5 space-y-4">
           <div class="grid grid-cols-2 gap-3 text-xs">
-            <div>
-              <p class="text-slate-500 text-[10px] uppercase">Nama Pelajar</p>
-              <p id="ticketName" class="font-bold text-white truncate">-</p>
-            </div>
-            <div>
-              <p class="text-slate-500 text-[10px] uppercase">No. Matrik</p>
-              <p id="ticketId" class="font-bold text-white uppercase">-</p>
-            </div>
-            <div>
-              <p class="text-slate-500 text-[10px] uppercase">Kod Tempahan</p>
-              <p id="ticketCode" class="font-mono font-bold text-slate-200">KPTM-0000</p>
-            </div>
-            <div>
-              <p class="text-slate-500 text-[10px] uppercase">Kerusi Anda</p>
-              <p id="ticketSeats" class="font-extrabold text-rose-400 text-sm">-</p>
-            </div>
+            <div><p class="text-slate-500 text-[10px] uppercase">Nama</p><p id="ticketName" class="font-bold text-white truncate"></p></div>
+            <div><p class="text-slate-500 text-[10px] uppercase">No. Matrik</p><p id="ticketId" class="font-bold text-white uppercase"></p></div>
+            <div><p class="text-slate-500 text-[10px] uppercase">Kod Tiket</p><p id="ticketCode" class="font-mono font-bold text-slate-200"></p></div>
+            <div><p class="text-slate-500 text-[10px] uppercase">Kerusi</p><p id="ticketSeats" class="font-extrabold text-emerald-400 text-sm"></p></div>
           </div>
 
-          <!-- Status Pengesahan Masuk -->
-          <div id="ticketStatusBox" class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-center space-y-2">
-            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-400">
-              <i data-lucide="clock" class="w-4 h-4"></i> Menunggu Pengesahan Pintu Masuk
-            </span>
-            <p class="text-[11px] text-slate-400">Tekan butang di bawah apabila anda berada di pintu masuk auditorium.</p>
-          </div>
+          <div id="ticketStatusBox" class="p-3.5 rounded-2xl text-center space-y-1"></div>
 
-          <!-- Butang Pengunjung Imbas QR Pintu Masuk -->
-          <button id="scanEntranceBtn" onclick="openScannerModal()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-bold text-sm shadow-lg shadow-sky-500/25 hover:brightness-110 transition flex items-center justify-center gap-2">
+          <button id="scanEntranceBtn" onclick="openScannerModal()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-bold text-sm shadow-lg shadow-sky-500/25 transition flex items-center justify-center gap-2">
             <i data-lucide="scan-line" class="w-4 h-4"></i>
             <span>Imbas QR Pintu Masuk</span>
           </button>
         </div>
       </div>
 
-      <button onclick="goToView('home')" class="w-full max-w-[330px] mx-auto block py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs transition">
+      <button onclick="goToView('home')" class="w-full max-w-[330px] mx-auto block py-3 rounded-xl glass-card text-slate-300 font-semibold text-xs">
         Kembali ke Halaman Utama
       </button>
     </main>
 
     <!-- ==================== VIEW 6: DASHBOARD ADMIN ==================== -->
-    <main id="view-admin" class="hidden flex-1 p-4 pb-10 space-y-5">
-      <!-- Tab Menu Admin -->
-      <div class="grid grid-cols-3 gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800">
-        <button onclick="switchAdminTab('movie')" id="tab-btn-movie" class="py-2 rounded-lg text-xs font-bold bg-rose-600 text-white transition">Poster Movie</button>
-        <button onclick="switchAdminTab('bookings')" id="tab-btn-bookings" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">Tempahan</button>
-        <button onclick="switchAdminTab('qr')" id="tab-btn-qr" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">QR Pintu</button>
+    <main id="view-admin" class="hidden relative z-10 flex-1 p-4 pb-10 space-y-5">
+      <div class="grid grid-cols-3 gap-1.5 glass-card p-1 rounded-xl">
+        <button onclick="switchAdminTab('movie')" id="tab-btn-movie" class="py-2 rounded-lg text-xs font-bold bg-rose-600 text-white">Poster Movie</button>
+        <button onclick="switchAdminTab('bookings')" id="tab-btn-bookings" class="py-2 rounded-lg text-xs font-bold text-slate-400">Tempahan</button>
+        <button onclick="switchAdminTab('qr')" id="tab-btn-qr" class="py-2 rounded-lg text-xs font-bold text-slate-400">QR Pintu</button>
       </div>
 
-      <!-- ADMIN TAB 1: KEMAS KINI POSTER MOVIE -->
+      <!-- TAB 1: POSTER MOVIE -->
       <section id="admin-tab-movie" class="space-y-4">
-        <h3 class="text-sm font-bold text-white">Kemas Kini Tayangan Hari Ini</h3>
-        <form onsubmit="saveMovieSettings(event)" class="space-y-3 bg-slate-900/70 p-4 rounded-2xl border border-slate-800">
+        <form onsubmit="saveMovieSettings(event)" class="space-y-3 glass-card p-4 rounded-2xl">
           <div>
             <label class="block text-xs text-slate-400 mb-1">Tajuk Movie</label>
-            <input type="text" id="adminMovieTitle" required class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
+            <input type="text" id="adminMovieTitle" required class="w-full px-3 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white" />
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">Genre</label>
-              <input type="text" id="adminMovieGenre" required class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" />
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">Masa Tayangan</label>
-              <input type="text" id="adminMovieTime" required class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" />
-            </div>
+            <div><label class="block text-xs text-slate-400 mb-1">Genre</label><input type="text" id="adminMovieGenre" required class="w-full px-3 py-2.5 rounded-xl bg-black/40 border border-white/10 text-xs text-white" /></div>
+            <div><label class="block text-xs text-slate-400 mb-1">Masa</label><input type="text" id="adminMovieTime" required class="w-full px-3 py-2.5 rounded-xl bg-black/40 border border-white/10 text-xs text-white" /></div>
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">URL Poster (atau muat naik gambar di bawah)</label>
-            <input type="url" id="adminPosterUrl" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" placeholder="https://..." />
+            <label class="block text-xs text-slate-400 mb-1">Muat Naik Gambar Poster (Disimpan ke Google Drive)</label>
+            <input type="file" id="adminPosterFile" accept="image/*" onchange="handlePosterUpload(event)" class="block w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-white/10 file:text-white" />
           </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Atau Muat Naik Gambar Poster</label>
-            <input type="file" id="adminPosterFile" accept="image/*" onchange="handlePosterUpload(event)" class="block w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-white" />
-          </div>
-          <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">
-            Simpan Perubahan Poster
+          <button type="submit" id="saveMovieBtn" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition">
+            Simpan & Kemas Kini
           </button>
         </form>
       </section>
 
-      <!-- ADMIN TAB 2: KELOLA TEMPAHAN -->
+      <!-- TAB 2: TEMPAHAN -->
       <section id="admin-tab-bookings" class="hidden space-y-4">
         <div class="grid grid-cols-3 gap-2 text-center">
-          <div class="bg-slate-900 border border-slate-800 p-3 rounded-xl">
-            <p class="text-[10px] text-slate-400 uppercase">Tempahan</p>
-            <p id="statTotalBookings" class="text-lg font-extrabold text-white">0</p>
-          </div>
-          <div class="bg-slate-900 border border-slate-800 p-3 rounded-xl">
-            <p class="text-[10px] text-slate-400 uppercase">Kerusi Terjual</p>
-            <p id="statTotalSeats" class="text-lg font-extrabold text-rose-400">0/160</p>
-          </div>
-          <div class="bg-slate-900 border border-slate-800 p-3 rounded-xl">
-            <p class="text-[10px] text-slate-400 uppercase">Sudah Masuk</p>
-            <p id="statCheckedIn" class="text-lg font-extrabold text-emerald-400">0</p>
-          </div>
+          <div class="glass-card p-3 rounded-xl"><p class="text-[10px] text-slate-400">Tempahan</p><p id="statTotalBookings" class="text-lg font-black text-white">0</p></div>
+          <div class="glass-card p-3 rounded-xl"><p class="text-[10px] text-slate-400">Kerusi</p><p id="statTotalSeats" class="text-lg font-black text-rose-400">0/160</p></div>
+          <div class="glass-card p-3 rounded-xl"><p class="text-[10px] text-slate-400">Masuk</p><p id="statCheckedIn" class="text-lg font-black text-emerald-400">0</p></div>
         </div>
-
-        <div id="adminBookingsList" class="space-y-2.5">
-          <!-- Senarai tempahan dijana oleh JS -->
-        </div>
+        <div id="adminBookingsList" class="space-y-2.5"></div>
       </section>
 
-      <!-- ADMIN TAB 3: QR PINTU MASUK AUDITORIUM -->
+      <!-- TAB 3: QR PINTU MASUK -->
       <section id="admin-tab-qr" class="hidden space-y-4 text-center">
-        <div class="bg-white rounded-3xl p-6 max-w-[300px] mx-auto shadow-2xl">
-          <span class="px-3 py-1 rounded-full bg-rose-600 text-white text-[10px] font-bold uppercase tracking-wider">Pintu Masuk Auditorium</span>
-          <h3 class="text-sm font-extrabold text-slate-900 mt-3">IMBAS UNTUK PENGESAHAN TIKET</h3>
+        <div class="bg-white rounded-3xl p-6 max-w-[290px] mx-auto shadow-2xl">
+          <span class="px-3 py-1 rounded-full bg-rose-600 text-white text-[10px] font-bold uppercase">Pintu Masuk Auditorium</span>
           <div class="my-4 p-2 border-2 border-dashed border-slate-300 rounded-2xl inline-block">
-            <img id="adminEntranceQrImg" src="" alt="QR Pintu Masuk" class="w-48 h-48 mx-auto" />
+            <img id="adminEntranceQrImg" src="" alt="QR Pintu" class="w-48 h-48 mx-auto" />
           </div>
-          <p class="text-[11px] font-mono font-bold text-slate-500">KOD: KPTM-KB-ENTRY-2026</p>
+          <p class="text-[11px] font-mono font-bold text-slate-600">KOD: KPTM-KB-ENTRY-2026</p>
         </div>
-        <p class="text-xs text-slate-400 px-4">
-          Paparkan atau cetak QR ini di pintu masuk Auditorium KPTM Kota Bharu. Pengunjung perlu mengimbas QR ini menggunakan telefon mereka untuk pengesahan masuk.
-        </p>
       </section>
     </main>
 
   </div>
 
-  <!-- ==================== MODAL LOG MASUK ADMIN ==================== -->
-  <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl p-5 w-full max-w-xs space-y-4">
+  <!-- MODAL ADMIN -->
+  <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-card bg-[#0D0D18] rounded-2xl p-5 w-full max-w-xs space-y-4">
       <div class="flex justify-between items-center">
-        <h3 class="text-sm font-bold text-white flex items-center gap-2">
-          <i data-lucide="lock" class="w-4 h-4 text-amber-400"></i> Log Masuk Admin
-        </h3>
-        <button onclick="closeAdminModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <h3 class="text-sm font-bold text-white">Log Masuk Admin</h3>
+        <button onclick="closeAdminModal()" class="text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <form onsubmit="verifyAdminPassword(event)" class="space-y-3">
-        <input type="password" id="adminPasswordInput" placeholder="Masukkan kata laluan (1234)" required
-          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white text-center tracking-widest focus:outline-none focus:border-amber-400" />
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">
-          Masuk Dashboard Admin
-        </button>
+        <input type="password" id="adminPasswordInput" placeholder="Kata laluan (1234)" required class="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/15 text-sm text-white text-center tracking-widest" />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs">Masuk</button>
       </form>
     </div>
   </div>
 
-  <!-- ==================== MODAL PENGIMBAS QR PENGUNJUNG ==================== -->
-  <div id="scannerModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl p-5 w-full max-w-sm space-y-4">
+  <!-- MODAL SCANNER -->
+  <div id="scannerModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-card bg-[#0D0D18] rounded-2xl p-5 w-full max-w-sm space-y-4">
       <div class="flex justify-between items-center">
-        <h3 class="text-sm font-bold text-white flex items-center gap-2">
-          <i data-lucide="camera" class="w-4 h-4 text-sky-400"></i> Imbas QR Pintu Masuk
-        </h3>
-        <button onclick="closeScannerModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <h3 class="text-sm font-bold text-white">Imbas QR Pintu Masuk</h3>
+        <button onclick="closeScannerModal()" class="text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-
-      <!-- Kamera Reader -->
-      <div id="qr-reader" class="w-full rounded-xl overflow-hidden bg-black min-h-[220px] flex items-center justify-center text-xs text-slate-500">
-        Memulakan kamera...
-      </div>
-
-      <!-- Pilihan Simulasi jika tiada kamera / ujian di PC -->
-      <div class="pt-2 border-t border-slate-800 space-y-2 text-center">
-        <p class="text-[11px] text-slate-400">Menguji tanpa kamera? Klik butang di bawah:</p>
-        <button onclick="verifyEntranceCode('KPTM-KB-ENTRY-2026')" class="w-full py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 font-bold text-xs transition">
-          Simulasi Imbas QR Berjaya
-        </button>
-      </div>
+      <div id="qr-reader" class="w-full rounded-xl overflow-hidden bg-black min-h-[220px] flex items-center justify-center text-xs text-slate-500">Memulakan kamera...</div>
+      <button onclick="verifyEntranceCode('KPTM-KB-ENTRY-2026')" class="w-full py-2.5 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-bold text-xs">
+        Simulasi Imbas QR Berjaya
+      </button>
     </div>
   </div>
 
   <script>
-    // ==================== STATE & DATA ====================
+    // ==================== TAMPAL URL GOOGLE APPS SCRIPT DI SINI ====================
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbwPCzXomNXA1_-SS_pXdV2apVZ7A_t8U6KdaZLAJJu5zJjzzDqSMywWT6LYJf582x-Y/exec"; // Contoh: "https://script.google.com/macros/s/AKfycb.../exec"
+
     const PRICE_PER_SEAT = 1;
     const ROWS = Array.from({ length: 20 }, (_, i) => String.fromCharCode(65 + i));
     const SEATS_PER_ROW = 8;
     const ENTRANCE_SECRET_CODE = 'KPTM-KB-ENTRY-2026';
 
-    const defaultMovie = {
+    let movieConfig = JSON.parse(localStorage.getItem('kptm_movie_config')) || {
       title: 'INTERSTELLAR: NIGHT EDITION',
       genre: 'Aksi • Pengembaraan • Sci-Fi',
       time: 'Malam Ini, 8:30 PM',
       posterUrl: 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=800&q=80'
     };
 
-    const defaultBookings = [
-      { ref: 'KPTM-104211', name: 'Ahmad Danish', id: 'KBJ2401001', phone: '019-1112233', seats: ['D4', 'D5'], status: 'Checked-In' },
-      { ref: 'KPTM-104212', name: 'Nurul Aina', id: 'KBJ2401045', phone: '013-4445566', seats: ['E4', 'E5'], status: 'Booked' }
+    let bookings = JSON.parse(localStorage.getItem('kptm_bookings')) || [
+      { ref: 'KPTM-104211', name: 'Ahmad Danish', id: 'KBJ2401001', phone: '019-1112233', gender: 'Lelaki', seats: ['D4', 'D5'], status: 'Checked-In' },
+      { ref: 'KPTM-104212', name: 'Nurul Aina', id: 'KBJ2401045', phone: '013-4445566', gender: 'Perempuan', seats: ['E4', 'E5'], status: 'Booked' }
     ];
 
-    let movieConfig = JSON.parse(localStorage.getItem('kptm_movie_config')) || defaultMovie;
-    let bookings = JSON.parse(localStorage.getItem('kptm_bookings')) || defaultBookings;
     let activeTicketRef = localStorage.getItem('kptm_active_ticket') || null;
     let selectedSeats = [];
     let currentView = 'home';
     let countdownInterval = null;
     let studentData = {};
+    let uploadedBase64 = null;
+    let uploadedFileName = null;
     let html5QrCode = null;
 
-    function getBookedSeats() {
-      return bookings.flatMap(b => b.seats);
+    // ==================== SEGERAK DATA DENGAN GOOGLE APPS SCRIPT ====================
+    async function syncFromCloud() {
+      if (!GAS_URL) return;
+      document.getElementById('syncIndicator').classList.remove('hidden');
+      try {
+        const res = await fetch(GAS_URL);
+        const data = await res.json();
+        if (data.status === 'success') {
+          if (data.movie && data.movie.title) movieConfig = data.movie;
+          if (data.bookings) bookings = data.bookings;
+          renderMovieDetails();
+          if (currentView === 'seats') renderSeatMap();
+          if (currentView === 'admin') loadAdminData();
+        }
+      } catch (err) {
+        console.error('Gagal segerak:', err);
+      } finally {
+        document.getElementById('syncIndicator').classList.add('hidden');
+      }
     }
 
-    // ==================== INISIALISASI UI ====================
+    async function postToCloud(payload) {
+      if (!GAS_URL) return null;
+      document.getElementById('syncIndicator').classList.remove('hidden');
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        return await res.json();
+      } catch (err) {
+        console.error('Gagal hantar ke Cloud:', err);
+        return null;
+      } finally {
+        document.getElementById('syncIndicator').classList.add('hidden');
+      }
+    }
+
+    // ==================== UI & NAVIGASI ====================
     function renderMovieDetails() {
       document.getElementById('homePosterImg').src = movieConfig.posterUrl;
       document.getElementById('homeMovieTitle').textContent = movieConfig.title;
@@ -511,67 +478,55 @@
       document.getElementById('ticketMovieTitle').textContent = movieConfig.title;
 
       const banner = document.getElementById('existingTicketBanner');
-      if (activeTicketRef && bookings.some(b => b.ref === activeTicketRef)) {
-        banner.classList.remove('hidden');
-      } else {
-        banner.classList.add('hidden');
-      }
+      banner.classList.toggle('hidden', !(activeTicketRef && bookings.some(b => b.ref === activeTicketRef)));
     }
 
-    // ==================== NAVIGASI ====================
     function goToView(viewName) {
       ['home', 'seats', 'confirm', 'payment', 'ticket', 'admin'].forEach(v => {
         document.getElementById(`view-${v}`).classList.add('hidden');
       });
       document.getElementById(`view-${viewName}`).classList.remove('hidden');
       currentView = viewName;
+      document.getElementById('backBtn').classList.toggle('hidden', viewName === 'home');
 
-      const backBtn = document.getElementById('backBtn');
-      const headerTitle = document.getElementById('headerTitle');
-
-      backBtn.classList.toggle('hidden', viewName === 'home');
-
-      if (viewName === 'home') {
-        headerTitle.textContent = 'Movie Night Auditorium';
-        renderMovieDetails();
-      } else if (viewName === 'seats') {
-        headerTitle.textContent = 'Pilih Kerusi (2x4x2)';
-        renderSeatMap();
-      } else if (viewName === 'confirm') {
-        headerTitle.textContent = 'Pengesahan Kehadiran';
-        updateConfirmSummary();
+      if (viewName === 'home') renderMovieDetails();
+      else if (viewName === 'seats') renderSeatMap();
+      else if (viewName === 'confirm') {
+        document.getElementById('confirmSeatsText').textContent = [...selectedSeats].sort().join(', ');
+        document.getElementById('confirmTotalBadge').textContent = `RM ${selectedSeats.length * PRICE_PER_SEAT}.00`;
       } else if (viewName === 'payment') {
-        headerTitle.textContent = 'Pembayaran QR';
-        setupPaymentQR();
+        const total = selectedSeats.length * PRICE_PER_SEAT;
+        document.getElementById('qrAmountDisplay').textContent = `RM ${total}.00`;
+        document.getElementById('paymentQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&color=be185d&data=${encodeURIComponent(`KPTM-KB|RM${total}|${studentData.id}`)}`;
         startTimer(300);
-      } else if (viewName === 'ticket') {
-        headerTitle.textContent = 'E-Tiket Anda';
-        renderActiveTicket();
-      } else if (viewName === 'admin') {
-        headerTitle.textContent = 'Panel Admin KPTM';
-        loadAdminData();
-      }
+      } else if (viewName === 'ticket') renderActiveTicket();
+      else if (viewName === 'admin') loadAdminData();
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
       lucide.createIcons();
     }
 
     function goBack() {
-      if (currentView === 'seats' || currentView === 'admin' || currentView === 'ticket') goToView('home');
+      if (['seats', 'admin', 'ticket'].includes(currentView)) goToView('home');
       else if (currentView === 'confirm') goToView('seats');
-      else if (currentView === 'payment') {
-        clearInterval(countdownInterval);
-        goToView('confirm');
-      }
+      else if (currentView === 'payment') { clearInterval(countdownInterval); goToView('confirm'); }
     }
 
-    // ==================== PELAN KERUSI 2x4x2 ====================
+    // ==================== PELAN KERUSI (BIRU LELAKI / PINK PEREMPUAN) ====================
+    function getSeatGenderMap() {
+      const map = {};
+      bookings.forEach(b => {
+        b.seats.forEach(s => { map[s] = b.gender || 'Lelaki'; });
+      });
+      return map;
+    }
+
     function renderSeatMap() {
       const container = document.getElementById('seat-map');
       container.innerHTML = '';
-      const bookedSeats = getBookedSeats();
-      const totalSeats = ROWS.length * SEATS_PER_ROW;
-      document.getElementById('availableCount').textContent = `${totalSeats - bookedSeats.length}/${totalSeats} kosong`;
+      const seatGenderMap = getSeatGenderMap();
+      const totalBooked = Object.keys(seatGenderMap).length;
+      document.getElementById('availableCount').textContent = `${160 - totalBooked}/160 kosong`;
 
       ROWS.forEach(rowLabel => {
         const rowDiv = document.createElement('div');
@@ -585,27 +540,31 @@
         for (let seatNum = 1; seatNum <= SEATS_PER_ROW; seatNum++) {
           if (seatNum === 3 || seatNum === 7) {
             const aisle = document.createElement('div');
-            aisle.className = 'h-full border-x border-dashed border-slate-800/40';
+            aisle.className = 'h-full border-x border-dashed border-white/10';
             rowDiv.appendChild(aisle);
           }
 
           const seatId = `${rowLabel}${seatNum}`;
-          const isBooked = bookedSeats.includes(seatId);
+          const bookedGender = seatGenderMap[seatId];
           const isSelected = selectedSeats.includes(seatId);
 
           const btn = document.createElement('button');
           btn.type = 'button';
 
-          if (isBooked) {
+          if (bookedGender === 'Lelaki') {
             btn.disabled = true;
-            btn.className = 'aspect-square rounded-md bg-slate-800/40 border border-slate-800 text-[9px] text-slate-600 flex items-center justify-center cursor-not-allowed';
-            btn.textContent = '✕';
+            btn.className = 'aspect-square rounded-md bg-sky-500/80 border border-sky-400 text-[9px] font-bold text-white flex items-center justify-center cursor-not-allowed opacity-85';
+            btn.textContent = 'L';
+          } else if (bookedGender === 'Perempuan') {
+            btn.disabled = true;
+            btn.className = 'aspect-square rounded-md bg-pink-500/80 border border-pink-400 text-[9px] font-bold text-white flex items-center justify-center cursor-not-allowed opacity-85';
+            btn.textContent = 'P';
           } else if (isSelected) {
-            btn.className = 'aspect-square rounded-md bg-rose-500 border border-rose-400 text-[9px] font-bold text-white shadow-md shadow-rose-500/40 flex items-center justify-center scale-105 transition';
+            btn.className = 'aspect-square rounded-md bg-emerald-500 border border-emerald-300 text-[9px] font-bold text-slate-950 shadow-md shadow-emerald-500/40 flex items-center justify-center scale-105 transition';
             btn.textContent = seatNum;
             btn.onclick = () => toggleSeat(seatId);
           } else {
-            btn.className = 'aspect-square rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-[9px] font-medium text-slate-300 flex items-center justify-center transition active:scale-90';
+            btn.className = 'aspect-square rounded-md bg-slate-800/80 hover:bg-slate-700 border border-slate-600/70 text-[9px] font-medium text-slate-300 flex items-center justify-center transition active:scale-90';
             btn.textContent = seatNum;
             btn.onclick = () => toggleSeat(seatId);
           }
@@ -616,23 +575,9 @@
         rightLabel.className = 'text-[10px] font-bold text-slate-500 text-center';
         rightLabel.textContent = rowLabel;
         rowDiv.appendChild(rightLabel);
-
         container.appendChild(rowDiv);
       });
-      updateBottomBar();
-    }
 
-    function toggleSeat(seatId) {
-      if (selectedSeats.includes(seatId)) {
-        selectedSeats = selectedSeats.filter(s => s !== seatId);
-      } else {
-        if (selectedSeats.length >= 6) return alert('Maksimum 6 kerusi untuk satu transaksi.');
-        selectedSeats.push(seatId);
-      }
-      renderSeatMap();
-    }
-
-    function updateBottomBar() {
       const count = selectedSeats.length;
       document.getElementById('selectedCount').textContent = count;
       document.getElementById('selectedList').textContent = count > 0 ? [...selectedSeats].sort().join(', ') : 'Tiada kerusi dipilih';
@@ -640,27 +585,26 @@
       document.getElementById('proceedSeatBtn').disabled = count === 0;
     }
 
-    // ==================== PENGESAHAN & PEMBAYARAN ====================
-    function updateConfirmSummary() {
-      document.getElementById('confirmSeatsText').textContent = [...selectedSeats].sort().join(', ');
-      document.getElementById('confirmTotalBadge').textContent = `RM ${selectedSeats.length * PRICE_PER_SEAT}.00`;
+    function toggleSeat(seatId) {
+      if (selectedSeats.includes(seatId)) selectedSeats = selectedSeats.filter(s => s !== seatId);
+      else {
+        if (selectedSeats.length >= 6) return alert('Maksimum 6 kerusi.');
+        selectedSeats.push(seatId);
+      }
+      renderSeatMap();
     }
 
+    // ==================== PENGESAHAN & BAYARAN ====================
     function handleConfirmSubmit(e) {
       e.preventDefault();
+      const genderEl = document.querySelector('input[name="gender"]:checked');
       studentData = {
+        gender: genderEl.value,
         name: document.getElementById('studentName').value.trim(),
         id: document.getElementById('studentId').value.trim().toUpperCase(),
         phone: document.getElementById('studentPhone').value.trim()
       };
       goToView('payment');
-    }
-
-    function setupPaymentQR() {
-      const total = selectedSeats.length * PRICE_PER_SEAT;
-      document.getElementById('qrAmountDisplay').textContent = `RM ${total}.00`;
-      const qrData = encodeURIComponent(`KPTM-KB-AUDITORIUM|RM${total}|${studentData.id}`);
-      document.getElementById('paymentQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&color=be185d&data=${qrData}`;
     }
 
     function startTimer(duration) {
@@ -670,22 +614,23 @@
         const mins = String(Math.floor(timer / 60)).padStart(2, '0');
         const secs = String(timer % 60).padStart(2, '0');
         document.getElementById('timerText').textContent = `${mins}:${secs}`;
-        if (--timer < 0) {
-          clearInterval(countdownInterval);
-          alert('Masa bayaran tamat.');
-          goToView('seats');
-        }
+        if (--timer < 0) { clearInterval(countdownInterval); alert('Masa tamat.'); goToView('seats'); }
       }, 1000);
     }
 
-    function completePayment() {
+    async function completePayment() {
       clearInterval(countdownInterval);
+      const btn = document.getElementById('confirmPayBtn');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan Tempahan...';
+
       const bookingRef = 'KPTM-' + Math.floor(100000 + Math.random() * 900000);
       const newBooking = {
         ref: bookingRef,
         name: studentData.name,
         id: studentData.id,
         phone: studentData.phone,
+        gender: studentData.gender,
         seats: [...selectedSeats].sort(),
         status: 'Booked'
       };
@@ -695,6 +640,10 @@
       activeTicketRef = bookingRef;
       localStorage.setItem('kptm_active_ticket', bookingRef);
 
+      await postToCloud({ action: 'addBooking', ...newBooking });
+
+      btn.disabled = false;
+      btn.textContent = 'Saya Sudah Bayar & Jana Tiket';
       selectedSeats = [];
       goToView('ticket');
     }
@@ -708,27 +657,18 @@
       document.getElementById('ticketId').textContent = ticket.id;
       document.getElementById('ticketSeats').textContent = ticket.seats.join(', ');
       document.getElementById('ticketCode').textContent = ticket.ref;
+      document.getElementById('ticketGenderBadge').textContent = ticket.gender;
 
       const statusBox = document.getElementById('ticketStatusBox');
       const scanBtn = document.getElementById('scanEntranceBtn');
 
       if (ticket.status === 'Checked-In') {
         statusBox.className = 'p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-center space-y-1';
-        statusBox.innerHTML = `
-          <span class="inline-flex items-center gap-1.5 text-sm font-extrabold text-emerald-400">
-            <i data-lucide="check-circle-2" class="w-5 h-5"></i> SAH MASUK AUDITORIUM
-          </span>
-          <p class="text-[11px] text-emerald-200/80">Pengesahan berjaya! Sila ambil tempat duduk anda.</p>
-        `;
+        statusBox.innerHTML = `<span class="inline-flex items-center gap-1.5 text-sm font-extrabold text-emerald-400"><i data-lucide="check-circle-2" class="w-5 h-5"></i> SAH MASUK AUDITORIUM</span>`;
         scanBtn.classList.add('hidden');
       } else {
         statusBox.className = 'p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-center space-y-1';
-        statusBox.innerHTML = `
-          <span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-400">
-            <i data-lucide="clock" class="w-4 h-4"></i> Menunggu Pengesahan Pintu Masuk
-          </span>
-          <p class="text-[11px] text-slate-400">Imbas QR di pintu auditorium untuk sahkan kemasukan.</p>
-        `;
+        statusBox.innerHTML = `<span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-400"><i data-lucide="clock" class="w-4 h-4"></i> Menunggu Pengesahan Pintu Masuk</span>`;
         scanBtn.classList.remove('hidden');
       }
       lucide.createIcons();
@@ -738,111 +678,78 @@
       document.getElementById('scannerModal').classList.remove('hidden');
       try {
         html5QrCode = new Html5Qrcode("qr-reader");
-        html5QrCode.start(
-          { facingMode: "environment" },
-          { fps: 10, qrbox: { width: 200, height: 200 } },
-          (decodedText) => {
-            verifyEntranceCode(decodedText);
-          },
-          () => {}
-        ).catch(() => {
-          document.getElementById('qr-reader').innerHTML = '<p class="p-4 text-center text-rose-400">Kamera tidak dapat diakses. Gunakan butang Simulasi di bawah.</p>';
-        });
-      } catch (e) {
-        document.getElementById('qr-reader').innerHTML = '<p class="p-4 text-center text-rose-400">Kamera tidak disokong pada pelayar ini.</p>';
-      }
+        html5QrCode.start({ facingMode: "environment" }, { fps: 10, qrbox: 200 }, (txt) => verifyEntranceCode(txt), () => {})
+          .catch(() => { document.getElementById('qr-reader').innerHTML = '<p class="p-4 text-center text-rose-400">Kamera tidak dapat diakses. Gunakan butang Simulasi.</p>'; });
+      } catch (e) {}
     }
 
     function closeScannerModal() {
       document.getElementById('scannerModal').classList.add('hidden');
-      if (html5QrCode) {
-        html5QrCode.stop().catch(() => {});
-      }
+      if (html5QrCode) html5QrCode.stop().catch(() => {});
     }
 
-    function verifyEntranceCode(code) {
+    async function verifyEntranceCode(code) {
       if (code.trim() === ENTRANCE_SECRET_CODE) {
         const idx = bookings.findIndex(b => b.ref === activeTicketRef);
         if (idx !== -1) {
           bookings[idx].status = 'Checked-In';
           localStorage.setItem('kptm_bookings', JSON.stringify(bookings));
+          await postToCloud({ action: 'checkIn', ref: activeTicketRef });
         }
         closeScannerModal();
         renderActiveTicket();
       } else {
-        alert('Kod QR tidak sah! Sila imbas QR rasmi di pintu masuk Auditorium KPTM KB.');
+        alert('Kod QR tidak sah!');
       }
     }
 
-    // ==================== MODE ADMIN (PASSWORD: 1234) ====================
-    function openAdminModal() {
-      document.getElementById('adminPasswordInput').value = '';
-      document.getElementById('adminLoginModal').classList.remove('hidden');
-    }
-
-    function closeAdminModal() {
-      document.getElementById('adminLoginModal').classList.add('hidden');
-    }
-
+    // ==================== MODE ADMIN (1234) ====================
+    function openAdminModal() { document.getElementById('adminLoginModal').classList.remove('hidden'); }
+    function closeAdminModal() { document.getElementById('adminLoginModal').classList.add('hidden'); }
     function verifyAdminPassword(e) {
       e.preventDefault();
-      const pass = document.getElementById('adminPasswordInput').value;
-      if (pass === '1234') {
-        closeAdminModal();
-        goToView('admin');
-      } else {
-        alert('Kata laluan salah!');
-      }
+      if (document.getElementById('adminPasswordInput').value === '1234') { closeAdminModal(); goToView('admin'); }
+      else alert('Kata laluan salah!');
     }
 
     function switchAdminTab(tab) {
       ['movie', 'bookings', 'qr'].forEach(t => {
         document.getElementById(`admin-tab-${t}`).classList.add('hidden');
-        document.getElementById(`tab-btn-${t}`).className = 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+        document.getElementById(`tab-btn-${t}`).className = 'py-2 rounded-lg text-xs font-bold text-slate-400';
       });
       document.getElementById(`admin-tab-${tab}`).classList.remove('hidden');
-      document.getElementById(`tab-btn-${tab}`).className = 'py-2 rounded-lg text-xs font-bold bg-rose-600 text-white transition';
+      document.getElementById(`tab-btn-${tab}`).className = 'py-2 rounded-lg text-xs font-bold bg-rose-600 text-white';
     }
 
     function loadAdminData() {
-      // Tab Movie
       document.getElementById('adminMovieTitle').value = movieConfig.title;
       document.getElementById('adminMovieGenre').value = movieConfig.genre;
       document.getElementById('adminMovieTime').value = movieConfig.time;
-      document.getElementById('adminPosterUrl').value = movieConfig.posterUrl.startsWith('data:') ? '' : movieConfig.posterUrl;
 
-      // Tab Tempahan
-      const totalSeatsSold = getBookedSeats().length;
-      const checkedInCount = bookings.filter(b => b.status === 'Checked-In').length;
+      const totalSeatsSold = Object.keys(getSeatGenderMap()).length;
       document.getElementById('statTotalBookings').textContent = bookings.length;
       document.getElementById('statTotalSeats').textContent = `${totalSeatsSold}/160`;
-      document.getElementById('statCheckedIn').textContent = checkedInCount;
+      document.getElementById('statCheckedIn').textContent = bookings.filter(b => b.status === 'Checked-In').length;
 
       const listEl = document.getElementById('adminBookingsList');
-      listEl.innerHTML = bookings.length === 0 ? '<p class="text-xs text-slate-500 text-center py-4">Tiada tempahan lagi.</p>' : '';
-
+      listEl.innerHTML = '';
       bookings.forEach((b, index) => {
-        const isChecked = b.status === 'Checked-In';
+        const isFemale = b.gender === 'Perempuan';
         const card = document.createElement('div');
-        card.className = 'bg-slate-900 border border-slate-800 rounded-xl p-3 flex justify-between items-center gap-2';
+        card.className = 'glass-card rounded-xl p-3 flex justify-between items-center gap-2';
         card.innerHTML = `
           <div class="min-w-0">
             <div class="flex items-center gap-2">
               <p class="text-xs font-bold text-white truncate">${b.name}</p>
-              <span class="px-2 py-0.5 rounded text-[9px] font-bold ${isChecked ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'}">
-                ${isChecked ? 'Sudah Masuk' : 'Belum Masuk'}
-              </span>
+              <span class="px-2 py-0.5 rounded text-[9px] font-bold ${isFemale ? 'bg-pink-500/20 text-pink-400' : 'bg-sky-500/20 text-sky-400'}">${b.gender || 'Lelaki'}</span>
             </div>
-            <p class="text-[11px] text-slate-400">${b.id} • Kerusi: <span class="text-rose-400 font-bold">${b.seats.join(', ')}</span></p>
+            <p class="text-[11px] text-slate-400">${b.id} • Kerusi: <strong class="text-white">${b.seats.join(', ')}</strong></p>
           </div>
-          <button onclick="deleteBooking(${index})" class="p-2 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 shrink-0" title="Batal Tempahan">
-            <i data-lucide="trash-2" class="w-4 h-4"></i>
-          </button>
+          <button onclick="deleteBooking(${index}, '${b.ref}')" class="p-2 rounded-lg bg-rose-500/10 text-rose-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
         `;
         listEl.appendChild(card);
       });
 
-      // Tab QR Pintu Masuk
       document.getElementById('adminEntranceQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(ENTRANCE_SECRET_CODE)}`;
       lucide.createIcons();
     }
@@ -850,45 +757,54 @@
     function handlePosterUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
+      uploadedFileName = file.name;
       const reader = new FileReader();
-      reader.onload = function(evt) {
-        movieConfig.posterUrl = evt.target.result;
-      };
+      reader.onload = (evt) => { uploadedBase64 = evt.target.result; };
       reader.readAsDataURL(file);
     }
 
-    function saveMovieSettings(e) {
+    async function saveMovieSettings(e) {
       e.preventDefault();
+      const btn = document.getElementById('saveMovieBtn');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan ke Drive & Sheet...';
+
       movieConfig.title = document.getElementById('adminMovieTitle').value.trim();
       movieConfig.genre = document.getElementById('adminMovieGenre').value.trim();
       movieConfig.time = document.getElementById('adminMovieTime').value.trim();
-      const urlInput = document.getElementById('adminPosterUrl').value.trim();
-      if (urlInput) movieConfig.posterUrl = urlInput;
+      if (uploadedBase64) movieConfig.posterUrl = uploadedBase64;
 
+      const res = await postToCloud({
+        action: 'updateMovie',
+        title: movieConfig.title,
+        genre: movieConfig.genre,
+        time: movieConfig.time,
+        posterUrl: movieConfig.posterUrl,
+        posterBase64: uploadedBase64,
+        fileName: uploadedFileName
+      });
+
+      if (res && res.posterUrl) movieConfig.posterUrl = res.posterUrl;
       localStorage.setItem('kptm_movie_config', JSON.stringify(movieConfig));
-      alert('Maklumat & poster movie berjaya dikemas kini!');
+      uploadedBase64 = null;
+
+      btn.disabled = false;
+      btn.textContent = 'Simpan & Kemas Kini';
+      alert('Berjaya dikemas kini!');
       renderMovieDetails();
     }
 
-    function deleteBooking(index) {
-      if (confirm('Adakah anda pasti mahu membatalkan tempahan ini? Kerusi akan dibuka semula.')) {
-        bookings.splice(index, 1);
-        localStorage.setItem('kptm_bookings', JSON.stringify(bookings));
-        loadAdminData();
-      }
-    }
-
-    function resetDemo() {
-      localStorage.clear();
-      movieConfig = { ...defaultMovie };
-      bookings = [...defaultBookings];
-      activeTicketRef = null;
-      selectedSeats = [];
-      goToView('home');
+    async function deleteBooking(index, ref) {
+      if (!confirm('Padam tempahan ini?')) return;
+      bookings.splice(index, 1);
+      localStorage.setItem('kptm_bookings', JSON.stringify(bookings));
+      await postToCloud({ action: 'deleteBooking', ref });
+      loadAdminData();
     }
 
     // Mula
     renderMovieDetails();
+    syncFromCloud();
     lucide.createIcons();
   </script>
 </body>
