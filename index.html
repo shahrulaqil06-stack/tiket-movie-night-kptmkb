@@ -2,139 +2,285 @@
 <html lang="ms" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#06060c" />
   <title>KPTM KB Cinema - Movie Night</title>
+  <meta name="description" content="Tempah tiket Movie Night Auditorium KPTM Kota Bharu — pilih kerusi, bayar DuitNow QR dan dapatkan e-tiket serta-merta." />
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
-    body { font-family: 'Outfit', sans-serif; background-color: #05050A; color: #F8FAFC; -webkit-tap-highlight-color: transparent; }
-    .cinema-screen { height: 30px; border-top: 4px solid #38BDF8; border-radius: 50% 50% 0 0 / 100% 100% 0 0; box-shadow: 0 -15px 35px -2px rgba(56, 189, 248, 0.5); }
-    .seat-row-grid { display: grid; grid-template-columns: 18px repeat(2, minmax(0, 1fr)) 12px repeat(4, minmax(0, 1fr)) 12px repeat(2, minmax(0, 1fr)) 18px; gap: 4px; align-items: center; }
-    .glass-card { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.08); }
-    .ticket-notch { position: relative; }
-    .ticket-notch::before, .ticket-notch::after { content: ''; position: absolute; top: -12px; width: 24px; height: 24px; background-color: #05050A; border-radius: 50%; }
-    .ticket-notch::before { left: -12px; }
-    .ticket-notch::after { right: -12px; }
-    @keyframes floatBlob { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(15px, -20px) scale(1.08); } }
-    .animate-blob { animation: floatBlob 8s infinite ease-in-out; }
-    ::-webkit-scrollbar { width: 4px; height: 4px; }
-    ::-webkit-scrollbar-track { background: #090D16; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 99px; }
+    :root{
+      --bg:#06060c; --surface:#0d0d17; --line:rgba(255,255,255,.08);
+      --accent:#ff3d6e; --accent-2:#ff7a45; --cyan:#3ad7f5; --mint:#34e3a4; --gold:#ffc24b;
+    }
+    *{-webkit-tap-highlight-color:transparent}
+    body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:#020205;color:#f5f7fb;-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+    .mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+
+    /* ---------- Desktop ambient backdrop (blurred poster) ---------- */
+    #ambient{position:fixed;inset:-10%;background-size:cover;background-position:center;filter:blur(70px) saturate(140%) brightness(.45);transform:scale(1.1);opacity:0;transition:opacity 1.2s ease;z-index:0}
+    #ambient.on{opacity:1}
+
+    /* ---------- Glass ---------- */
+    .glass{position:relative;background:linear-gradient(150deg,rgba(255,255,255,.075),rgba(255,255,255,.02));backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 18px 40px -22px rgba(0,0,0,.8)}
+    .glass-card{background:linear-gradient(150deg,rgba(255,255,255,.06),rgba(255,255,255,.015));backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+    .sheen{position:relative;overflow:hidden}
+    .sheen::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(115deg,rgba(255,255,255,.14),rgba(255,255,255,.02) 30%,transparent 48%);z-index:1}
+
+    /* ---------- Buttons ---------- */
+    .btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;font-weight:700;border-radius:16px;transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .3s,filter .2s,opacity .2s}
+    .btn:active:not(:disabled){transform:scale(.97)}
+    .btn:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.6)}
+    .btn-primary{color:#fff;background:linear-gradient(180deg,#ff5a84 0%,#f0285c 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 30px -10px rgba(255,61,110,.7)}
+    .btn-primary:hover:not(:disabled){filter:brightness(1.08)}
+    .btn-primary::after,.btn-success::after{content:"";position:absolute;top:0;left:-130%;width:55%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-20deg);animation:shine 3.6s ease-in-out infinite}
+    @keyframes shine{0%,60%{left:-130%}100%{left:150%}}
+    .btn-success{color:#04140d;background:linear-gradient(180deg,#5ff2bd,#22c98a);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 12px 30px -10px rgba(52,227,164,.6)}
+    .btn-cyan{color:#fff;background:linear-gradient(180deg,#4fb8ff,#2b6cf0);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 30px -10px rgba(60,140,255,.65)}
+    .btn-ghost{color:#e5e9f2;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+    .btn-ghost:hover{background:rgba(255,255,255,.1)}
+    .btn-gold{color:#1a1204;background:linear-gradient(180deg,#ffd57a,#f5aa1f);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+
+    /* ---------- Inputs ---------- */
+    .field{width:100%;padding:.9rem 1rem;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid var(--line);color:#fff;font-size:.9rem;outline:none;transition:all .2s}
+    .field::placeholder{color:#5f6779}
+    .field:focus{border-color:rgba(255,61,110,.65);background:rgba(255,255,255,.07);box-shadow:0 0 0 4px rgba(255,61,110,.14)}
+    .label{display:block;font-size:.72rem;font-weight:600;color:#a3abbd;margin-bottom:.45rem;letter-spacing:.01em}
+
+    /* ---------- Views ---------- */
+    .view-enter{animation:viewIn .5s cubic-bezier(.2,.8,.2,1)}
+    @keyframes viewIn{from{opacity:0;transform:translateY(14px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+    .stagger>*{opacity:0;animation:viewIn .6s cubic-bezier(.2,.8,.2,1) forwards}
+    .stagger>*:nth-child(1){animation-delay:.05s}.stagger>*:nth-child(2){animation-delay:.12s}.stagger>*:nth-child(3){animation-delay:.19s}.stagger>*:nth-child(4){animation-delay:.26s}.stagger>*:nth-child(5){animation-delay:.33s}
+
+    /* ---------- Aurora ---------- */
+    @keyframes floatBlob{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(18px,-24px) scale(1.1)}}
+    .animate-blob{animation:floatBlob 10s infinite ease-in-out}
+
+    /* ---------- Steps ---------- */
+    .step-bar{height:3px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+    .step-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+
+    /* ---------- Poster ---------- */
+    .poster-wrap{transform-style:preserve-3d;transition:transform .25s ease-out}
+    .skeleton{background:linear-gradient(90deg,#11111c 0%,#1b1b2a 50%,#11111c 100%);background-size:200% 100%;animation:sk 1.4s linear infinite}
+    @keyframes sk{to{background-position:-200% 0}}
+
+    /* ---------- Cinema / seats ---------- */
+    .cinema-screen{height:34px;border-top:3px solid #9fe8ff;border-radius:50% 50% 0 0/100% 100% 0 0;box-shadow:0 -18px 40px -4px rgba(58,215,245,.55),inset 0 14px 22px -14px rgba(58,215,245,.45)}
+    .screen-glow{height:60px;margin-top:-30px;background:radial-gradient(ellipse at top,rgba(58,215,245,.18),transparent 70%)}
+    .seat-stage{perspective:900px}
+    .seat-plane{transform:rotateX(10deg);transform-origin:top center}
+    .seat-row-grid{display:grid;grid-template-columns:18px repeat(2,minmax(0,1fr)) 12px repeat(4,minmax(0,1fr)) 12px repeat(2,minmax(0,1fr)) 18px;gap:5px;align-items:center}
+    .seat{aspect-ratio:1/1;border-radius:8px 8px 4px 4px;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;position:relative;transition:transform .2s cubic-bezier(.3,1.6,.5,1),background .2s,box-shadow .2s}
+    .seat::after{content:"";position:absolute;left:14%;right:14%;bottom:2px;height:2px;border-radius:2px;background:rgba(255,255,255,.18)}
+    .seat-free{background:linear-gradient(180deg,#232637,#181a27);border:1px solid rgba(255,255,255,.09);color:#8d95aa}
+    .seat-free:hover{background:linear-gradient(180deg,#2e3247,#1f2232);color:#fff;transform:translateY(-1px)}
+    .seat-sel{background:linear-gradient(180deg,#6bf5c4,#22c98a);color:#04140d;border:1px solid rgba(255,255,255,.4);transform:scale(1.1);box-shadow:0 6px 16px -4px rgba(52,227,164,.75);animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+    @keyframes pop{0%{transform:scale(.8)}100%{transform:scale(1.1)}}
+    .seat-m{background:linear-gradient(180deg,rgba(80,170,255,.85),rgba(40,110,220,.85));color:#fff;border:1px solid rgba(140,200,255,.5);cursor:not-allowed}
+    .seat-f{background:linear-gradient(180deg,rgba(255,110,170,.85),rgba(220,50,120,.85));color:#fff;border:1px solid rgba(255,170,210,.5);cursor:not-allowed}
+    .seat-lock{background:repeating-linear-gradient(45deg,rgba(255,194,75,.18) 0 4px,rgba(255,194,75,.08) 4px 8px);border:1px solid rgba(255,194,75,.45);color:var(--gold);cursor:not-allowed}
+    .seat-x{background:rgba(255,255,255,.03);color:#3c4152;border:1px solid rgba(255,255,255,.04)}
+    .aisle{height:100%;border-left:1px dashed rgba(255,255,255,.07)}
+    .legend-dot{width:12px;height:12px;border-radius:4px 4px 2px 2px;display:inline-block}
+
+    /* ---------- Payment ---------- */
+    .qr-shell{position:relative;background:#fff;border-radius:28px;padding:18px}
+    .qr-scan{position:absolute;left:24px;right:24px;height:2px;background:linear-gradient(90deg,transparent,#ff3d6e,transparent);box-shadow:0 0 14px #ff3d6e;animation:scan 2.4s ease-in-out infinite}
+    @keyframes scan{0%,100%{top:56px}50%{top:228px}}
+    .ring{transform:rotate(-90deg)}
+    .ring circle{transition:stroke-dashoffset 1s linear}
+    .drop{border:1.5px dashed rgba(255,255,255,.16);transition:all .25s}
+    .drop:hover,.drop.drag{border-color:rgba(255,61,110,.7);background:rgba(255,61,110,.06)}
+
+    /* ---------- Ticket ---------- */
+    .ticket{background:linear-gradient(180deg,#14141f,#0e0e18);border:1px solid rgba(255,255,255,.1)}
+    .ticket-notch{position:relative}
+    .ticket-notch::before,.ticket-notch::after{content:'';position:absolute;top:-13px;width:26px;height:26px;background-color:var(--bg);border-radius:50%;border:1px solid rgba(255,255,255,.1)}
+    .ticket-notch::before{left:-14px}
+    .ticket-notch::after{right:-14px}
+    .holo{background:conic-gradient(from 180deg at 50% 50%,#ff3d6e,#ff7a45,#ffc24b,#34e3a4,#3ad7f5,#7a8cff,#ff3d6e);opacity:.18;mix-blend-mode:overlay}
+
+    /* ---------- Tabs ---------- */
+    .seg-btn{padding:.6rem .25rem;border-radius:12px;font-size:11px;font-weight:700;color:#8d95aa;transition:all .25s}
+    .seg-btn.active{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.06));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 6px 16px -8px rgba(0,0,0,.7)}
+
+    /* ---------- Toast ---------- */
+    #toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-140%);transition:transform .45s cubic-bezier(.2,.8,.2,1);z-index:100}
+    #toast.show{transform:translate(-50%,0)}
+
+    /* ---------- Confetti ---------- */
+    .confetti{position:fixed;top:-12px;width:8px;height:14px;border-radius:2px;z-index:90;pointer-events:none;animation:fall linear forwards}
+    @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.7}}
+
+    ::-webkit-scrollbar{width:4px;height:4px}
+    ::-webkit-scrollbar-track{background:transparent}
+    ::-webkit-scrollbar-thumb{background:#2a2f40;border-radius:99px}
+    #qr-reader video{border-radius:16px}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.stagger>*{opacity:1}}
   </style>
 </head>
-<body class="min-h-screen flex justify-center bg-[#020205] selection:bg-rose-500 selection:text-white">
+<body class="min-h-screen flex justify-center selection:bg-rose-500 selection:text-white">
 
-  <div class="w-full max-w-md min-h-screen bg-[#05050A] relative shadow-2xl border-x border-white/5 flex flex-col overflow-x-hidden">
-    
-    <div class="fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-md h-screen pointer-events-none overflow-hidden z-0">
-      <div class="absolute -top-24 -left-20 w-72 h-72 bg-rose-600/20 rounded-full blur-[90px] animate-blob"></div>
-      <div class="absolute top-1/3 -right-20 w-72 h-72 bg-indigo-600/20 rounded-full blur-[90px] animate-blob" style="animation-delay: 2s;"></div>
+  <div id="ambient"></div>
+
+  <div class="w-full max-w-md min-h-screen bg-[var(--bg)] relative md:my-6 md:min-h-[calc(100vh-3rem)] md:rounded-[36px] md:border md:border-white/10 md:shadow-[0_40px_120px_-30px_rgba(0,0,0,.9)] flex flex-col overflow-x-hidden md:overflow-hidden z-10">
+
+    <!-- Aurora -->
+    <div class="absolute inset-0 pointer-events-none overflow-hidden z-0">
+      <div class="absolute -top-28 -left-24 w-80 h-80 bg-rose-600/25 rounded-full blur-[100px] animate-blob"></div>
+      <div class="absolute top-1/3 -right-24 w-80 h-80 bg-orange-500/15 rounded-full blur-[100px] animate-blob" style="animation-delay:3s"></div>
+      <div class="absolute bottom-0 left-1/4 w-72 h-72 bg-cyan-500/10 rounded-full blur-[100px] animate-blob" style="animation-delay:6s"></div>
     </div>
 
     <!-- Header -->
-    <header class="sticky top-0 z-30 backdrop-blur-2xl bg-[#05050A]/75 border-b border-white/10 px-4 py-3.5 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <button id="backBtn" onclick="goBack()" class="hidden p-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-white transition active:scale-90">
-          <i data-lucide="chevron-left" class="w-4 h-4"></i>
-        </button>
-        <div>
-          <span class="text-[10px] font-extrabold tracking-[0.2em] uppercase bg-gradient-to-r from-rose-400 to-amber-300 bg-clip-text text-transparent block">KPTM Kota Bharu</span>
-          <h1 id="headerTitle" class="text-sm font-bold text-white leading-tight">Movie Night</h1>
+    <header class="sticky top-0 z-30 backdrop-blur-2xl bg-[#06060c]/70 border-b border-white/[.06] px-4 pt-3 pb-3">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="backBtn" onclick="goBack()" aria-label="Kembali" class="hidden w-9 h-9 grid place-items-center rounded-full bg-white/[.06] hover:bg-white/10 border border-white/10 text-white transition active:scale-90">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <div id="brandMark" class="w-9 h-9 rounded-xl grid place-items-center shrink-0" style="background:linear-gradient(145deg,#ff5a84,#c8174a);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 20px -6px rgba(255,61,110,.7)">
+            <i data-lucide="clapperboard" class="w-4 h-4 text-white"></i>
+          </div>
+          <div class="min-w-0">
+            <span class="text-[10px] font-bold tracking-[0.18em] uppercase text-rose-300/90 block">KPTM Kota Bharu</span>
+            <h1 id="headerTitle" class="text-[15px] font-extrabold text-white leading-tight truncate">Movie Night</h1>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="syncIndicator" class="hidden items-center gap-1.5 text-[10px] text-amber-300 font-semibold">
+            <span class="relative flex w-2 h-2"><span class="absolute inline-flex w-full h-full rounded-full bg-amber-400 opacity-75 animate-ping"></span><span class="relative inline-flex w-2 h-2 rounded-full bg-amber-400"></span></span>Sync
+          </span>
+          <button onclick="openAdminModal()" class="text-[11px] text-white/80 hover:text-white bg-white/[.06] px-3 py-2 rounded-full border border-white/10 flex items-center gap-1.5 font-semibold transition active:scale-95">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-amber-300"></i> Admin
+          </button>
         </div>
       </div>
-      <div class="flex items-center gap-2">
-        <div id="syncIndicator" class="hidden w-2 h-2 rounded-full bg-amber-400 animate-ping"></div>
-        <button onclick="openAdminModal()" class="text-[11px] text-amber-300 hover:text-amber-200 bg-amber-500/10 px-3 py-1.5 rounded-full border border-amber-500/25 flex items-center gap-1.5 font-semibold transition active:scale-95">
-          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Admin
-        </button>
+      <!-- Booking progress -->
+      <div id="stepWrap" class="hidden mt-3">
+        <div class="grid grid-cols-4 gap-1.5">
+          <div class="step-bar"><i></i></div><div class="step-bar"><i></i></div><div class="step-bar"><i></i></div><div class="step-bar"><i></i></div>
+        </div>
+        <div class="grid grid-cols-4 gap-1.5 mt-1.5 text-[9.5px] font-semibold text-slate-500" id="stepLabels">
+          <span>Kerusi</span><span>Maklumat</span><span>Bayaran</span><span>E-Tiket</span>
+        </div>
       </div>
     </header>
 
     <!-- ==================== VIEW 1: POSTER MOVIE ==================== -->
-    <main id="view-home" class="relative z-10 flex-1 p-4 pb-10 space-y-5">
+    <main id="view-home" class="relative z-10 flex-1 p-4 pb-10 space-y-4 stagger">
       <div class="flex items-center justify-between">
-        <span class="inline-flex items-center gap-2 text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3 py-1.5 rounded-full">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Tayangan Malam Ini
+        <span class="inline-flex items-center gap-2 text-[11px] font-bold text-emerald-300 bg-emerald-400/10 border border-emerald-400/20 px-3 py-1.5 rounded-full">
+          <i data-lucide="radio" class="w-3.5 h-3.5"></i> Tayangan Malam Ini
         </span>
-        <span class="text-xs font-bold text-white bg-white/5 px-3 py-1.5 rounded-full border border-white/10">RM 1.00 / Tiket</span>
+        <span class="text-[11px] font-bold text-white glass-card px-3 py-1.5 rounded-full">RM 1.00 <span class="text-slate-400 font-medium">/ tiket</span></span>
       </div>
 
-      <div onclick="goToView('seats')" class="group relative rounded-[2rem] overflow-hidden cursor-pointer border border-white/15 shadow-2xl shadow-rose-950/30 transition-all duration-300 active:scale-[0.98]">
-        <div class="relative aspect-[3/4] w-full bg-slate-900 overflow-hidden">
-          <img id="homePosterImg" src="" alt="Poster Movie" class="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
-          <div class="absolute inset-0 bg-gradient-to-t from-[#05050A] via-[#05050A]/30 to-transparent"></div>
+      <div id="posterCard" onclick="goToView('seats')" class="poster-wrap group relative rounded-[30px] overflow-hidden cursor-pointer border border-white/10 shadow-[0_30px_70px_-25px_rgba(255,61,110,.45)] active:scale-[0.985] transition">
+        <div class="relative aspect-[3/4] w-full skeleton overflow-hidden" id="posterBox">
+          <img id="homePosterImg" src="" alt="Poster Movie" class="w-full h-full object-cover opacity-0 group-hover:scale-[1.04] transition duration-[1.2s]" />
+          <div class="absolute inset-0 bg-gradient-to-t from-[#06060c] via-[#06060c]/35 to-transparent"></div>
+          <div class="absolute inset-0 pointer-events-none" style="background:linear-gradient(115deg,rgba(255,255,255,.16) 0%,transparent 35%)"></div>
           <div class="absolute top-4 left-4 right-4 flex justify-between items-start">
-            <span class="px-3 py-1 rounded-full bg-black/50 backdrop-blur-md text-[11px] font-bold text-amber-300 border border-white/10">AUDITORIUM KPTM KB</span>
+            <span class="px-3 py-1.5 rounded-full bg-black/40 backdrop-blur-md text-[10px] font-bold tracking-wider text-white border border-white/15 flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3 h-3 text-rose-300"></i>AUDITORIUM KPTM KB</span>
+            <span class="w-9 h-9 rounded-full bg-black/40 backdrop-blur-md border border-white/15 grid place-items-center"><i data-lucide="play" class="w-3.5 h-3.5 text-white fill-white"></i></span>
           </div>
-          <div class="absolute bottom-0 left-0 right-0 p-5 space-y-3">
+          <div class="absolute bottom-0 left-0 right-0 p-5 space-y-3.5">
             <div>
-              <p id="homeGenreText" class="text-xs font-bold text-sky-400 uppercase tracking-widest mb-1"></p>
-              <h2 id="homeMovieTitle" class="text-2xl font-black text-white tracking-tight leading-none"></h2>
+              <p id="homeGenreText" class="text-[11px] font-bold text-cyan-300 uppercase tracking-[.18em] mb-1.5"></p>
+              <h2 id="homeMovieTitle" class="text-[28px] font-extrabold text-white tracking-[-0.03em] leading-[1.05]"></h2>
             </div>
-            <div class="flex items-center gap-2 text-xs text-slate-200 pt-1">
+            <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-100">
               <div class="flex items-center gap-1.5 bg-white/10 backdrop-blur-md px-3 py-2 rounded-xl border border-white/10">
-                <i data-lucide="clock" class="w-3.5 h-3.5 text-rose-400"></i><span id="homeTimeText"></span>
+                <i data-lucide="clock" class="w-3.5 h-3.5 text-rose-300"></i><span id="homeTimeText"></span>
               </div>
               <div class="flex items-center gap-1.5 bg-white/10 backdrop-blur-md px-3 py-2 rounded-xl border border-white/10">
-                <i data-lucide="users" class="w-3.5 h-3.5 text-sky-400"></i><span>160 Kerusi</span>
+                <i data-lucide="armchair" class="w-3.5 h-3.5 text-cyan-300"></i><span id="homeAvailText">160 Kerusi</span>
               </div>
             </div>
-            <div class="pt-1">
-              <div class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-600 via-rose-500 to-pink-600 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-rose-600/30 group-hover:brightness-110 transition">
-                <span>Pilih Tempat Duduk</span><i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition"></i>
-              </div>
+            <div class="btn btn-primary w-full py-3.5 text-sm">
+              <span>Pilih Tempat Duduk</span><i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition"></i>
             </div>
           </div>
         </div>
       </div>
 
-      <div id="existingTicketBanner" class="hidden glass-card rounded-2xl p-4 flex items-center justify-between border-emerald-500/30">
-        <div>
-          <p class="text-xs font-bold text-emerald-400">E-Tiket Aktif Ditemui</p>
-          <p class="text-[11px] text-slate-400">Tekan untuk imbas QR pintu masuk.</p>
+      <!-- Seat availability meter -->
+      <div class="glass rounded-2xl p-4">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-400 font-medium">Kekosongan kerusi</span>
+          <span id="homeAvailPct" class="font-bold text-white">—</span>
         </div>
-        <button onclick="goToView('ticket')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition">Buka Tiket</button>
+        <div class="h-2 rounded-full bg-white/[.06] mt-2.5 overflow-hidden">
+          <div id="homeAvailBar" class="h-full rounded-full transition-all duration-1000" style="width:0;background:linear-gradient(90deg,#34e3a4,#3ad7f5)"></div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 mt-4 text-center">
+          <div class="rounded-xl bg-white/[.03] py-2.5"><i data-lucide="armchair" class="w-4 h-4 mx-auto text-rose-300"></i><p class="text-[10px] text-slate-400 mt-1">Pilih kerusi</p></div>
+          <div class="rounded-xl bg-white/[.03] py-2.5"><i data-lucide="qr-code" class="w-4 h-4 mx-auto text-amber-300"></i><p class="text-[10px] text-slate-400 mt-1">Bayar DuitNow</p></div>
+          <div class="rounded-xl bg-white/[.03] py-2.5"><i data-lucide="ticket" class="w-4 h-4 mx-auto text-emerald-300"></i><p class="text-[10px] text-slate-400 mt-1">Terima e-tiket</p></div>
+        </div>
+      </div>
+
+      <div id="existingTicketBanner" class="hidden glass rounded-2xl p-4 flex items-center justify-between gap-3 !border-emerald-400/30">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-10 h-10 rounded-xl grid place-items-center bg-emerald-400/15 shrink-0"><i data-lucide="ticket-check" class="w-5 h-5 text-emerald-300"></i></span>
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-emerald-300">E-Tiket Aktif Ditemui</p>
+            <p class="text-[11px] text-slate-400 truncate">Tekan untuk imbas QR pintu masuk.</p>
+          </div>
+        </div>
+        <button onclick="goToView('ticket')" class="btn btn-success px-4 py-2.5 text-xs shrink-0 !rounded-xl">Buka Tiket</button>
       </div>
     </main>
 
     <!-- ==================== VIEW 2: PILIHAN KERUSI ==================== -->
-    <main id="view-seats" class="hidden relative z-10 flex-1 flex flex-col pb-28">
-      <div class="px-4 py-3 glass-card border-x-0 border-t-0 flex justify-between items-center">
-        <div>
-          <h2 id="seatMovieTitle" class="text-sm font-bold text-white"></h2>
-          <p class="text-[11px] text-slate-400">Susunan 2x4x2 • <span id="availableCount" class="text-emerald-400 font-semibold"></span></p>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap justify-center gap-x-3 gap-y-2 py-3 px-4 text-[10px] text-slate-300 border-b border-white/5 bg-white/[0.01]">
-        <div class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-slate-800 border border-slate-600 inline-block"></span> Tersedia</div>
-        <div class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Dipilih</div>
-        <div class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-sky-500/80 inline-block"></span> Lelaki</div>
-        <div class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-pink-500/80 inline-block"></span> Perempuan</div>
-        <div class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-500/30 border border-amber-500/60 inline-block"></span> VIP/Kunci</div>
-      </div>
-
-      <div class="px-3 pt-5 pb-4 flex-1 overflow-y-auto">
-        <div class="max-w-[260px] mx-auto mb-6 text-center">
-          <div class="cinema-screen w-full"></div>
-          <p class="text-[10px] font-bold tracking-[0.25em] text-sky-400/80 uppercase -mt-3">LAYAR AUDITORIUM</p>
-        </div>
-        <div class="seat-row-grid mb-2 text-[9px] text-slate-500 font-semibold text-center uppercase">
-          <span></span><span class="col-span-2">Kiri</span><span></span><span class="col-span-4">Tengah</span><span></span><span class="col-span-2">Kanan</span><span></span>
-        </div>
-        <div id="seat-map" class="space-y-1.5"></div>
-      </div>
-
-      <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-[#0A0A12]/90 backdrop-blur-2xl border-t border-white/10 p-4 z-30">
-        <div class="flex items-center justify-between gap-3">
+    <main id="view-seats" class="hidden relative z-10 flex-1 flex flex-col pb-32">
+      <div class="px-4 pt-4">
+        <div class="glass rounded-2xl px-4 py-3 flex justify-between items-center">
           <div class="min-w-0">
-            <p class="text-[11px] text-slate-400">Kerusi Dipilih (<span id="selectedCount">0</span>)</p>
+            <h2 id="seatMovieTitle" class="text-sm font-bold text-white truncate"></h2>
+            <p class="text-[11px] text-slate-400 mt-0.5">Susunan 2·4·2 &nbsp;•&nbsp; <span id="availableCount" class="text-emerald-300 font-semibold"></span></p>
+          </div>
+          <span class="text-[10px] font-semibold text-slate-400 bg-white/5 rounded-lg px-2 py-1">Maks 6</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-x-3.5 gap-y-2 pt-4 px-4 text-[10px] text-slate-300 font-medium">
+        <div class="flex items-center gap-1.5"><span class="legend-dot seat-free"></span>Tersedia</div>
+        <div class="flex items-center gap-1.5"><span class="legend-dot" style="background:linear-gradient(180deg,#6bf5c4,#22c98a)"></span>Dipilih</div>
+        <div class="flex items-center gap-1.5"><span class="legend-dot seat-m"></span>Lelaki</div>
+        <div class="flex items-center gap-1.5"><span class="legend-dot seat-f"></span>Perempuan</div>
+        <div class="flex items-center gap-1.5"><span class="legend-dot seat-lock"></span>VIP/Kunci</div>
+      </div>
+
+      <div class="px-3 pt-6 pb-4 flex-1 overflow-y-auto">
+        <div class="max-w-[280px] mx-auto text-center">
+          <div class="cinema-screen w-full"></div>
+          <div class="screen-glow"></div>
+          <p class="text-[9.5px] font-bold tracking-[0.35em] text-cyan-300/70 uppercase -mt-8 mb-6">Layar Auditorium</p>
+        </div>
+        <div class="seat-stage">
+          <div class="seat-plane">
+            <div class="seat-row-grid mb-2 text-[9px] text-slate-500 font-bold text-center uppercase tracking-wider">
+              <span></span><span class="col-span-2">Kiri</span><span></span><span class="col-span-4">Tengah</span><span></span><span class="col-span-2">Kanan</span><span></span>
+            </div>
+            <div id="seat-map" class="space-y-[5px]"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fixed md:absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md px-3 pb-3 z-30" style="padding-bottom:max(.75rem,env(safe-area-inset-bottom))">
+        <div class="glass rounded-[22px] p-3.5 pl-4 flex items-center justify-between gap-3 !bg-[#0f0f1a]/80">
+          <div class="min-w-0">
+            <p class="text-[10.5px] text-slate-400 font-medium">Kerusi Dipilih (<span id="selectedCount">0</span>)</p>
             <p id="selectedList" class="text-sm font-bold text-white truncate">Tiada kerusi dipilih</p>
           </div>
-          <button id="proceedSeatBtn" onclick="goToView('confirm')" disabled
-            class="shrink-0 px-5 py-3 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 text-white font-bold text-xs shadow-lg shadow-rose-600/20 transition flex items-center gap-2">
+          <button id="proceedSeatBtn" onclick="goToView('confirm')" disabled class="btn btn-primary shrink-0 px-5 py-3 text-xs">
             <span>Teruskan • RM <span id="totalPriceBtn">0</span></span><i data-lucide="arrow-right" class="w-4 h-4"></i>
           </button>
         </div>
@@ -143,45 +289,59 @@
 
     <!-- ==================== VIEW 3: MAKLUMAT PERIBADI ==================== -->
     <main id="view-confirm" class="hidden relative z-10 flex-1 p-4 pb-10 space-y-5">
-      <div class="glass-card rounded-2xl p-4 flex justify-between items-center">
-        <span class="text-xs text-slate-400">Kerusi Dipilih: <strong id="confirmSeatsText" class="text-emerald-400"></strong></span>
-        <span id="confirmTotalBadge" class="px-3 py-1 rounded-lg bg-rose-500/20 text-rose-400 font-extrabold text-xs">RM 1.00</span>
+      <div class="glass rounded-2xl p-4 flex justify-between items-center gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-10 h-10 rounded-xl grid place-items-center bg-emerald-400/10 shrink-0"><i data-lucide="armchair" class="w-5 h-5 text-emerald-300"></i></span>
+          <div class="min-w-0">
+            <p class="text-[10.5px] text-slate-400">Kerusi Dipilih</p>
+            <strong id="confirmSeatsText" class="text-sm text-white block truncate"></strong>
+          </div>
+        </div>
+        <span id="confirmTotalBadge" class="px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-400/25 text-rose-300 font-extrabold text-sm shrink-0">RM 1.00</span>
       </div>
 
       <form id="attendanceForm" onsubmit="handleConfirmSubmit(event)" class="space-y-4">
-        <h3 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="user-check" class="w-4 h-4 text-sky-400"></i> Maklumat Peribadi Pelajar</h3>
         <div>
-          <label class="block text-xs font-medium text-slate-300 mb-2">Jantina (Pengasingan Tempat Duduk)</label>
+          <h3 class="text-base font-extrabold text-white tracking-tight">Maklumat Pelajar</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Maklumat ini akan dipaparkan pada e-tiket anda.</p>
+        </div>
+        <div>
+          <span class="label">Jantina (pengasingan tempat duduk)</span>
           <div class="grid grid-cols-2 gap-3">
             <label class="cursor-pointer">
               <input type="radio" name="gender" value="Lelaki" required class="peer sr-only" />
-              <div class="p-3 rounded-xl glass-card border border-white/10 peer-checked:bg-sky-500/20 peer-checked:border-sky-400 text-center transition">
-                <span class="text-sm font-bold text-sky-400 block">Lelaki</span>
-                <span class="text-[10px] text-slate-400">Kerusi Biru</span>
+              <div class="p-4 rounded-2xl glass-card text-center transition peer-checked:bg-sky-500/15 peer-checked:border-sky-400/70 peer-checked:shadow-[0_10px_30px_-12px_rgba(60,160,255,.7)] peer-focus-visible:ring-2 ring-sky-400">
+                <i data-lucide="user" class="w-5 h-5 mx-auto text-sky-300"></i>
+                <span class="text-sm font-bold text-white block mt-1.5">Lelaki</span>
+                <span class="text-[10px] text-slate-400">Kerusi biru</span>
               </div>
             </label>
             <label class="cursor-pointer">
               <input type="radio" name="gender" value="Perempuan" required class="peer sr-only" />
-              <div class="p-3 rounded-xl glass-card border border-white/10 peer-checked:bg-pink-500/20 peer-checked:border-pink-400 text-center transition">
-                <span class="text-sm font-bold text-pink-400 block">Perempuan</span>
-                <span class="text-[10px] text-slate-400">Kerusi Pink</span>
+              <div class="p-4 rounded-2xl glass-card text-center transition peer-checked:bg-pink-500/15 peer-checked:border-pink-400/70 peer-checked:shadow-[0_10px_30px_-12px_rgba(255,90,160,.7)] peer-focus-visible:ring-2 ring-pink-400">
+                <i data-lucide="user-round" class="w-5 h-5 mx-auto text-pink-300"></i>
+                <span class="text-sm font-bold text-white block mt-1.5">Perempuan</span>
+                <span class="text-[10px] text-slate-400">Kerusi pink</span>
               </div>
             </label>
           </div>
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1.5">Nama Penuh</label>
-          <input type="text" id="studentName" required placeholder="Contoh: Muhammad Amirul" class="w-full px-3.5 py-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-500" />
+          <label for="studentName" class="label">Nama Penuh</label>
+          <div class="relative"><i data-lucide="id-card" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input type="text" id="studentName" required autocomplete="name" placeholder="Contoh: Muhammad Amirul" class="field !pl-10" /></div>
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1.5">No. Matrik KPTM</label>
-          <input type="text" id="studentId" required placeholder="Contoh: KBJ240812345" class="w-full px-3.5 py-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white uppercase placeholder-slate-500 focus:outline-none focus:border-rose-500" />
+          <label for="studentId" class="label">No. Matrik KPTM</label>
+          <div class="relative"><i data-lucide="hash" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input type="text" id="studentId" required placeholder="Contoh: KBJ240812345" class="field !pl-10 uppercase mono" /></div>
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1.5">No. Telefon (WhatsApp)</label>
-          <input type="tel" id="studentPhone" required placeholder="Contoh: 019-1234567" class="w-full px-3.5 py-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-500" />
+          <label for="studentPhone" class="label">No. Telefon (WhatsApp)</label>
+          <div class="relative"><i data-lucide="phone" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input type="tel" id="studentPhone" required inputmode="tel" autocomplete="tel" placeholder="Contoh: 019-1234567" class="field !pl-10" /></div>
         </div>
-        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 text-white font-bold text-sm shadow-lg shadow-rose-600/25 transition flex items-center justify-center gap-2">
+        <button type="submit" class="btn btn-primary w-full py-4 text-sm">
           <span>Teruskan ke Pembayaran QR</span><i data-lucide="qr-code" class="w-4 h-4"></i>
         </button>
       </form>
@@ -189,140 +349,182 @@
 
     <!-- ==================== VIEW 4: PEMBAYARAN QR & SUBMIT RESIT ==================== -->
     <main id="view-payment" class="hidden relative z-10 flex-1 p-4 pb-10 space-y-5">
-      <div class="text-center space-y-1">
-        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-400 bg-amber-400/10 px-3 py-1 rounded-full border border-amber-400/20">
-          <i data-lucide="clock" class="w-3.5 h-3.5"></i> Masa berbaki: <span id="timerText">05:00</span>
-        </span>
-        <h2 class="text-lg font-extrabold text-white pt-1">Imbas QR & Muat Naik Resit</h2>
-      </div>
-
-      <div class="bg-white rounded-3xl p-4 text-center shadow-2xl max-w-[270px] mx-auto border-4 border-pink-600">
-        <span class="px-3 py-0.5 rounded-full bg-pink-600 text-white text-[10px] font-extrabold">DuitNow QR</span>
-        <div class="bg-slate-50 p-2 rounded-2xl border border-slate-200 inline-block my-2.5">
-          <img id="paymentQrImg" src="" alt="DuitNow QR" class="w-44 h-44 object-contain mx-auto" />
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold text-white tracking-tight">Imbas &amp; Bayar</h2>
+          <p class="text-xs text-slate-400">Imbas QR, kemudian muat naik resit.</p>
         </div>
-        <p class="text-[11px] font-extrabold text-slate-900">AUDITORIUM KPTM KOTA BHARU</p>
-        <p class="text-xl font-black text-pink-600 mt-0.5" id="qrAmountDisplay">RM 1.00</p>
+        <div class="relative w-14 h-14">
+          <svg class="ring w-14 h-14" viewBox="0 0 56 56">
+            <circle cx="28" cy="28" r="24" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="4"/>
+            <circle id="timerRing" cx="28" cy="28" r="24" fill="none" stroke="#ffc24b" stroke-width="4" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="0"/>
+          </svg>
+          <span id="timerText" class="absolute inset-0 grid place-items-center text-[11px] font-bold mono text-amber-200">05:00</span>
+        </div>
       </div>
 
-      <!-- Bahagian Muat Naik Resit Bayaran -->
-      <form onsubmit="completePayment(event)" class="glass-card rounded-2xl p-4 space-y-3 max-w-[320px] mx-auto">
-        <label class="block text-xs font-bold text-white">Muat Naik Resit Bayaran (Wajib)</label>
-        <input type="file" id="receiptFileInput" accept="image/*" required onchange="handleReceiptUpload(event)"
-          class="block w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-rose-600 file:text-white cursor-pointer" />
-        <img id="receiptPreview" class="hidden w-full h-32 object-cover rounded-xl border border-white/10" />
-        <button type="submit" id="confirmPayBtn" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/25 transition">
-          Hantar Resit & Jana E-Tiket
-        </button>
+      <div class="qr-shell max-w-[290px] mx-auto text-center shadow-[0_30px_70px_-20px_rgba(255,61,110,.5)]">
+        <div class="flex items-center justify-between">
+          <span class="px-2.5 py-1 rounded-full bg-pink-600 text-white text-[10px] font-extrabold tracking-wide">DuitNow QR</span>
+          <span class="text-[10px] font-bold text-slate-400">TNG • Bank • eWallet</span>
+        </div>
+        <div class="relative my-3 mx-auto w-[200px] h-[200px] rounded-2xl bg-slate-50 border border-slate-200 p-2">
+          <img id="paymentQrImg" src="" alt="DuitNow QR" class="w-full h-full object-contain" />
+        </div>
+        <div class="qr-scan"></div>
+        <p class="text-[10.5px] font-extrabold text-slate-700 tracking-wide">AUDITORIUM KPTM KOTA BHARU</p>
+        <p class="text-2xl font-extrabold text-pink-600 mt-0.5 tracking-tight" id="qrAmountDisplay">RM 1.00</p>
+      </div>
+
+      <form onsubmit="completePayment(event)" class="glass rounded-[22px] p-4 space-y-3 max-w-[340px] mx-auto">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-white">Resit Bayaran <span class="text-rose-300">*</span></span>
+          <span class="text-[10px] text-slate-500">JPG / PNG</span>
+        </div>
+        <label id="dropZone" class="drop rounded-2xl p-4 flex items-center gap-3 cursor-pointer">
+          <input type="file" id="receiptFileInput" accept="image/*" required onchange="handleReceiptUpload(event)" class="sr-only" />
+          <span class="w-11 h-11 rounded-xl grid place-items-center bg-rose-500/15 shrink-0"><i data-lucide="upload-cloud" class="w-5 h-5 text-rose-300"></i></span>
+          <span class="min-w-0">
+            <span id="dropTitle" class="block text-sm font-semibold text-white truncate">Tekan untuk muat naik resit</span>
+            <span class="block text-[11px] text-slate-400">Tangkapan layar transaksi berjaya</span>
+          </span>
+        </label>
+        <img id="receiptPreview" class="hidden w-full h-40 object-cover rounded-2xl border border-white/10" alt="Pratonton resit" />
+        <button type="submit" id="confirmPayBtn" class="btn btn-success w-full py-4 text-sm">Hantar Resit &amp; Jana E-Tiket</button>
       </form>
     </main>
 
     <!-- ==================== VIEW 5: E-TIKET ==================== -->
-    <main id="view-ticket" class="hidden relative z-10 flex-1 p-4 pb-10 space-y-5">
-      <div class="bg-slate-900/90 rounded-3xl overflow-hidden border border-white/15 shadow-2xl max-w-[330px] mx-auto">
-        <div class="bg-gradient-to-br from-rose-600 via-pink-600 to-indigo-700 p-5 text-white">
-          <div class="flex justify-between items-start">
-            <div><span class="text-[10px] font-bold uppercase tracking-widest opacity-80">Pas Masuk Digital</span><h3 id="ticketMovieTitle" class="text-lg font-black leading-tight mt-0.5"></h3></div>
-            <span id="ticketGenderBadge" class="px-2.5 py-1 rounded-full bg-black/30 text-[10px] font-bold"></span>
+    <main id="view-ticket" class="hidden relative z-10 flex-1 p-4 pb-10 space-y-4">
+      <div class="ticket rounded-[28px] overflow-hidden shadow-[0_40px_80px_-30px_rgba(0,0,0,.9)] max-w-[340px] mx-auto">
+        <div class="relative p-5 text-white overflow-hidden" style="background:linear-gradient(135deg,#ff3d6e 0%,#d61f6a 45%,#5b2bd6 100%)">
+          <div class="absolute inset-0 holo"></div>
+          <div class="absolute -top-16 -right-10 w-44 h-44 rounded-full bg-white/15 blur-2xl"></div>
+          <div class="relative flex justify-between items-start gap-3">
+            <div class="min-w-0">
+              <span class="text-[10px] font-bold uppercase tracking-[.2em] opacity-85">Pas Masuk Digital</span>
+              <h3 id="ticketMovieTitle" class="text-xl font-extrabold leading-tight mt-1 tracking-tight"></h3>
+            </div>
+            <span id="ticketGenderBadge" class="px-2.5 py-1 rounded-full bg-black/25 backdrop-blur text-[10px] font-bold border border-white/20 shrink-0"></span>
+          </div>
+          <div class="relative flex items-center gap-4 mt-4 text-[11px] opacity-90">
+            <span class="flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5"></i>Auditorium KPTM KB</span>
           </div>
         </div>
-        <div class="ticket-notch border-t-2 border-dashed border-slate-700 px-5 pt-5 pb-5 space-y-4">
-          <div class="grid grid-cols-2 gap-3 text-xs">
-            <div><p class="text-slate-500 text-[10px] uppercase">Nama</p><p id="ticketName" class="font-bold text-white truncate"></p></div>
-            <div><p class="text-slate-500 text-[10px] uppercase">No. Matrik</p><p id="ticketId" class="font-bold text-white uppercase"></p></div>
-            <div><p class="text-slate-500 text-[10px] uppercase">Kod Tiket</p><p id="ticketCode" class="font-mono font-bold text-slate-200"></p></div>
-            <div><p class="text-slate-500 text-[10px] uppercase">Kerusi</p><p id="ticketSeats" class="font-extrabold text-emerald-400 text-sm"></p></div>
+        <div class="ticket-notch border-t-2 border-dashed border-white/10 px-5 pt-5 pb-5 space-y-4">
+          <div class="grid grid-cols-2 gap-x-3 gap-y-3.5 text-xs">
+            <div><p class="text-slate-500 text-[10px] uppercase tracking-wider font-semibold">Nama</p><p id="ticketName" class="font-bold text-white truncate mt-0.5"></p></div>
+            <div><p class="text-slate-500 text-[10px] uppercase tracking-wider font-semibold">No. Matrik</p><p id="ticketId" class="font-bold text-white uppercase mono mt-0.5"></p></div>
+            <div><p class="text-slate-500 text-[10px] uppercase tracking-wider font-semibold">Kod Tiket</p><p id="ticketCode" class="mono font-bold text-slate-200 mt-0.5"></p></div>
+            <div><p class="text-slate-500 text-[10px] uppercase tracking-wider font-semibold">Kerusi</p><p id="ticketSeats" class="font-extrabold text-emerald-300 text-sm mt-0.5"></p></div>
+          </div>
+          <div class="flex items-center gap-4 rounded-2xl bg-white/[.03] border border-white/[.06] p-3">
+            <img id="ticketQrImg" alt="QR tiket" class="w-20 h-20 rounded-xl bg-white p-1.5" />
+            <div class="text-[11px] text-slate-400 leading-relaxed">Tunjukkan tiket ini kepada petugas atau imbas QR di pintu masuk auditorium.</div>
           </div>
           <div id="ticketStatusBox" class="p-3.5 rounded-2xl text-center space-y-1"></div>
-          <button id="scanEntranceBtn" onclick="openScannerModal()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-bold text-sm shadow-lg shadow-sky-500/25 transition flex items-center justify-center gap-2">
+          <button id="scanEntranceBtn" onclick="openScannerModal()" class="btn btn-cyan w-full py-4 text-sm">
             <i data-lucide="scan-line" class="w-4 h-4"></i><span>Imbas QR Pintu Masuk</span>
           </button>
         </div>
       </div>
-      <button onclick="goToView('home')" class="w-full max-w-[330px] mx-auto block py-3 rounded-xl glass-card text-slate-300 font-semibold text-xs">Kembali ke Halaman Utama</button>
+      <button onclick="goToView('home')" class="btn btn-ghost w-full max-w-[340px] mx-auto flex py-3.5 text-xs">Kembali ke Halaman Utama</button>
     </main>
 
     <!-- ==================== VIEW 6: DASHBOARD ADMIN ==================== -->
-    <main id="view-admin" class="hidden relative z-10 flex-1 p-4 pb-10 space-y-5">
-      <div class="grid grid-cols-4 gap-1 glass-card p-1 rounded-xl">
-        <button onclick="switchAdminTab('movie')" id="tab-btn-movie" class="py-2 rounded-lg text-[11px] font-bold bg-rose-600 text-white">Movie & QR</button>
-        <button onclick="switchAdminTab('lock')" id="tab-btn-lock" class="py-2 rounded-lg text-[11px] font-bold text-slate-400">Kunci Kerusi</button>
-        <button onclick="switchAdminTab('bookings')" id="tab-btn-bookings" class="py-2 rounded-lg text-[11px] font-bold text-slate-400">Tempahan</button>
-        <button onclick="switchAdminTab('qr')" id="tab-btn-qr" class="py-2 rounded-lg text-[11px] font-bold text-slate-400">QR Pintu</button>
+    <main id="view-admin" class="hidden relative z-10 flex-1 p-4 pb-10 space-y-4">
+      <div class="grid grid-cols-4 gap-1 glass p-1 rounded-2xl">
+        <button onclick="switchAdminTab('movie')" id="tab-btn-movie" class="seg-btn active">Movie &amp; QR</button>
+        <button onclick="switchAdminTab('lock')" id="tab-btn-lock" class="seg-btn">Kunci</button>
+        <button onclick="switchAdminTab('bookings')" id="tab-btn-bookings" class="seg-btn">Tempahan</button>
+        <button onclick="switchAdminTab('qr')" id="tab-btn-qr" class="seg-btn">QR Pintu</button>
       </div>
 
-      <!-- TAB 1: MOVIE & QR BAYARAN (TUKAR OWNER) -->
-      <section id="admin-tab-movie" class="space-y-4">
-        <form onsubmit="saveMovieSettings(event)" class="space-y-3 glass-card p-4 rounded-2xl">
-          <h3 class="text-xs font-bold text-rose-400 uppercase tracking-wider">Tetapan Tayangan</h3>
-          <div><label class="block text-xs text-slate-400 mb-1">Tajuk Movie</label><input type="text" id="adminMovieTitle" required class="w-full px-3 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white" /></div>
-          <div class="grid grid-cols-2 gap-2">
-            <div><label class="block text-xs text-slate-400 mb-1">Genre</label><input type="text" id="adminMovieGenre" required class="w-full px-3 py-2.5 rounded-xl bg-black/40 border border-white/10 text-xs text-white" /></div>
-            <div><label class="block text-xs text-slate-400 mb-1">Masa</label><input type="text" id="adminMovieTime" required class="w-full px-3 py-2.5 rounded-xl bg-black/40 border border-white/10 text-xs text-white" /></div>
+      <!-- TAB 1 -->
+      <section id="admin-tab-movie" class="space-y-4 view-enter">
+        <form onsubmit="saveMovieSettings(event)" class="space-y-3.5 glass p-4 rounded-[22px]">
+          <h3 class="text-[11px] font-bold text-rose-300 uppercase tracking-[.16em]">Tetapan Tayangan</h3>
+          <div><label class="label" for="adminMovieTitle">Tajuk Movie</label><input type="text" id="adminMovieTitle" required class="field" /></div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="label" for="adminMovieGenre">Genre</label><input type="text" id="adminMovieGenre" required class="field !text-xs" /></div>
+            <div><label class="label" for="adminMovieTime">Masa</label><input type="text" id="adminMovieTime" required class="field !text-xs" /></div>
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Muat Naik Poster Movie Baru</label>
-            <input type="file" accept="image/*" onchange="handlePosterUpload(event)" class="block w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-white/10 file:text-white" />
+            <span class="label">Poster Movie Baru</span>
+            <input type="file" accept="image/*" onchange="handlePosterUpload(event)" class="block w-full text-xs text-slate-400 file:mr-3 file:py-2.5 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-white/10 file:text-white hover:file:bg-white/15" />
           </div>
-          <div class="pt-2 border-t border-white/10">
-            <label class="block text-xs font-bold text-amber-300 mb-1">Ganti QR Code Bayaran (Tukar Owner DuitNow)</label>
-            <input type="file" accept="image/*" onchange="handlePaymentQrUpload(event)" class="block w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-500/20 file:text-amber-300" />
+          <div class="pt-3 border-t border-white/10">
+            <span class="label !text-amber-300">Ganti QR Code Bayaran (Tukar Owner DuitNow)</span>
+            <input type="file" accept="image/*" onchange="handlePaymentQrUpload(event)" class="block w-full text-xs text-slate-400 file:mr-3 file:py-2.5 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-amber-500/20 file:text-amber-200" />
           </div>
-          <button type="submit" id="saveMovieBtn" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition">Simpan Semua Tetapan</button>
+          <button type="submit" id="saveMovieBtn" class="btn btn-success w-full py-3.5 text-xs">Simpan Semua Tetapan</button>
         </form>
       </section>
 
-      <!-- TAB 2: KUNCI KERUSI (VIP / PETUGAS / MAINTENANCE) -->
-      <section id="admin-tab-lock" class="hidden space-y-3">
-        <div class="glass-card p-3 rounded-xl flex items-center justify-between">
+      <!-- TAB 2 -->
+      <section id="admin-tab-lock" class="hidden space-y-3 view-enter">
+        <div class="glass p-3.5 rounded-2xl flex items-center justify-between gap-3">
           <div>
             <p class="text-xs font-bold text-white">Kunci Kerusi VIP / Petugas</p>
-            <p class="text-[10px] text-slate-400">Tekan kerusi untuk kunci/buka sebelum jualan.</p>
+            <p class="text-[10.5px] text-slate-400">Tekan kerusi untuk kunci/buka sebelum jualan.</p>
           </div>
-          <button onclick="saveLockedSeats()" id="saveLockBtn" class="px-3.5 py-2 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-xs">Simpan</button>
+          <button onclick="saveLockedSeats()" id="saveLockBtn" class="btn btn-gold px-4 py-2.5 text-xs !rounded-xl shrink-0">Simpan</button>
         </div>
-        <div id="admin-lock-map" class="space-y-1.5 px-1"></div>
+        <div id="admin-lock-map" class="space-y-[5px] px-1"></div>
       </section>
 
-      <!-- TAB 3: TEMPAHAN & SEMAK RESIT -->
-      <section id="admin-tab-bookings" class="hidden space-y-4">
+      <!-- TAB 3 -->
+      <section id="admin-tab-bookings" class="hidden space-y-4 view-enter">
         <div class="grid grid-cols-3 gap-2 text-center">
-          <div class="glass-card p-3 rounded-xl"><p class="text-[10px] text-slate-400">Tempahan</p><p id="statTotalBookings" class="text-lg font-black text-white">0</p></div>
-          <div class="glass-card p-3 rounded-xl"><p class="text-[10px] text-slate-400">Kerusi</p><p id="statTotalSeats" class="text-lg font-black text-rose-400">0/160</p></div>
-          <div class="glass-card p-3 rounded-xl"><p class="text-[10px] text-slate-400">Masuk</p><p id="statCheckedIn" class="text-lg font-black text-emerald-400">0</p></div>
+          <div class="glass p-3 rounded-2xl"><p class="text-[10px] text-slate-400 font-medium">Tempahan</p><p id="statTotalBookings" class="text-xl font-extrabold text-white mt-0.5">0</p></div>
+          <div class="glass p-3 rounded-2xl"><p class="text-[10px] text-slate-400 font-medium">Kerusi</p><p id="statTotalSeats" class="text-xl font-extrabold text-rose-300 mt-0.5">0/160</p></div>
+          <div class="glass p-3 rounded-2xl"><p class="text-[10px] text-slate-400 font-medium">Masuk</p><p id="statCheckedIn" class="text-xl font-extrabold text-emerald-300 mt-0.5">0</p></div>
+        </div>
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="adminSearch" oninput="loadAdminData()" placeholder="Cari nama, no. matrik atau kerusi..." class="field !pl-10 !py-3 !text-xs" />
         </div>
         <div id="adminBookingsList" class="space-y-2.5"></div>
       </section>
 
-      <!-- TAB 4: QR PINTU MASUK -->
-      <section id="admin-tab-qr" class="hidden space-y-4 text-center">
-        <div class="bg-white rounded-3xl p-6 max-w-[290px] mx-auto shadow-2xl">
-          <span class="px-3 py-1 rounded-full bg-rose-600 text-white text-[10px] font-bold uppercase">Pintu Masuk Auditorium</span>
+      <!-- TAB 4 -->
+      <section id="admin-tab-qr" class="hidden space-y-4 text-center view-enter">
+        <div class="bg-white rounded-[28px] p-6 max-w-[300px] mx-auto shadow-[0_30px_70px_-20px_rgba(255,61,110,.45)]">
+          <span class="px-3 py-1 rounded-full bg-rose-600 text-white text-[10px] font-bold uppercase tracking-wide">Pintu Masuk Auditorium</span>
           <div class="my-4 p-2 border-2 border-dashed border-slate-300 rounded-2xl inline-block"><img id="adminEntranceQrImg" src="" alt="QR Pintu" class="w-48 h-48 mx-auto" /></div>
-          <p class="text-[11px] font-mono font-bold text-slate-600">KOD: KPTM-KB-ENTRY-2026</p>
+          <p class="text-[11px] mono font-bold text-slate-600">KOD: KPTM-KB-ENTRY-2026</p>
         </div>
+        <button onclick="window.print()" class="btn btn-ghost px-5 py-3 text-xs"><i data-lucide="printer" class="w-4 h-4"></i>Cetak QR</button>
       </section>
     </main>
-
   </div>
 
-  <!-- MODAL ADMIN & SCANNER -->
-  <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="glass-card bg-[#0D0D18] rounded-2xl p-5 w-full max-w-xs space-y-4">
-      <div class="flex justify-between items-center"><h3 class="text-sm font-bold text-white">Log Masuk Admin</h3><button onclick="closeAdminModal()" class="text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+  <!-- MODAL ADMIN -->
+  <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass !bg-[#10101b]/90 rounded-[26px] p-5 w-full max-w-xs space-y-4 view-enter">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-2.5"><span class="w-9 h-9 rounded-xl grid place-items-center bg-amber-400/15"><i data-lucide="lock-keyhole" class="w-4 h-4 text-amber-300"></i></span><h3 class="text-sm font-bold text-white">Log Masuk Admin</h3></div>
+        <button onclick="closeAdminModal()" class="w-8 h-8 grid place-items-center rounded-full hover:bg-white/10 text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
       <form onsubmit="verifyAdminPassword(event)" class="space-y-3">
-        <input type="password" id="adminPasswordInput" placeholder="Kata laluan (1234)" required class="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/15 text-sm text-white text-center tracking-widest" />
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs">Masuk</button>
+        <input type="password" id="adminPasswordInput" placeholder="Kata laluan" required class="field text-center tracking-[.4em] mono" />
+        <button type="submit" class="btn btn-gold w-full py-3 text-xs">Masuk</button>
       </form>
     </div>
   </div>
 
-  <div id="scannerModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="glass-card bg-[#0D0D18] rounded-2xl p-5 w-full max-w-sm space-y-4">
-      <div class="flex justify-between items-center"><h3 class="text-sm font-bold text-white">Imbas QR Pintu Masuk</h3><button onclick="closeScannerModal()" class="text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button></div>
-      <div id="qr-reader" class="w-full rounded-xl overflow-hidden bg-black min-h-[220px] flex items-center justify-center text-xs text-slate-500">Memulakan kamera...</div>
-      <button onclick="verifyEntranceCode('KPTM-KB-ENTRY-2026')" class="w-full py-2.5 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-bold text-xs">Simulasi Imbas QR Berjaya</button>
+  <!-- MODAL SCANNER -->
+  <div id="scannerModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass !bg-[#10101b]/90 rounded-[26px] p-5 w-full max-w-sm space-y-4 view-enter">
+      <div class="flex justify-between items-center"><h3 class="text-sm font-bold text-white">Imbas QR Pintu Masuk</h3><button onclick="closeScannerModal()" class="w-8 h-8 grid place-items-center rounded-full hover:bg-white/10 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+      <div id="qr-reader" class="w-full rounded-2xl overflow-hidden bg-black min-h-[240px] flex items-center justify-center text-xs text-slate-500">Memulakan kamera...</div>
+      <button onclick="verifyEntranceCode('KPTM-KB-ENTRY-2026')" class="btn w-full py-3 text-xs bg-emerald-400/10 text-emerald-300 border border-emerald-400/25">Simulasi Imbas QR Berjaya</button>
     </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="glass !bg-[#14141f]/90 rounded-2xl px-4 py-3 flex items-center gap-2.5 text-sm font-semibold max-w-[90vw]">
+    <span id="toastIcon" class="w-6 h-6 rounded-full grid place-items-center shrink-0"></span><span id="toastText"></span>
   </div>
 
   <script>
@@ -330,7 +532,9 @@
     const PRICE_PER_SEAT = 1;
     const ROWS = Array.from({ length: 20 }, (_, i) => String.fromCharCode(65 + i));
     const SEATS_PER_ROW = 8;
+    const TOTAL_SEATS = ROWS.length * SEATS_PER_ROW;
     const ENTRANCE_SECRET_CODE = 'KPTM-KB-ENTRY-2026';
+    const PAYMENT_SECONDS = 300;
 
     let movieConfig = JSON.parse(localStorage.getItem('kptm_movie_config')) || {
       title: 'INTERSTELLAR: NIGHT EDITION', genre: 'Aksi • Sci-Fi', time: 'Malam Ini, 8:30 PM',
@@ -347,9 +551,78 @@
     let uploadedPosterB64 = null, uploadedPosterName = null, uploadedQrB64 = null, uploadedReceiptB64 = null;
     let html5QrCode = null;
 
+    // ==================== UI HELPERS ====================
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    const haptic = (ms = 10) => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+
+    function toast(msg, type = 'info') {
+      const t = document.getElementById('toast');
+      const icon = document.getElementById('toastIcon');
+      const map = { info: ['bg-cyan-400/20 text-cyan-300', 'info'], success: ['bg-emerald-400/20 text-emerald-300', 'check'], error: ['bg-rose-500/20 text-rose-300', 'alert-triangle'] };
+      const [cls, ic] = map[type] || map.info;
+      icon.className = `w-6 h-6 rounded-full grid place-items-center shrink-0 ${cls}`;
+      icon.innerHTML = `<i data-lucide="${ic}" class="w-3.5 h-3.5"></i>`;
+      document.getElementById('toastText').textContent = msg;
+      lucide.createIcons();
+      t.classList.add('show');
+      clearTimeout(t._h);
+      t._h = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function confetti() {
+      const colors = ['#ff3d6e', '#ff7a45', '#ffc24b', '#34e3a4', '#3ad7f5', '#ffffff'];
+      for (let i = 0; i < 70; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti';
+        c.style.left = Math.random() * 100 + 'vw';
+        c.style.background = colors[i % colors.length];
+        c.style.animationDuration = 1.8 + Math.random() * 1.8 + 's';
+        c.style.animationDelay = Math.random() * .4 + 's';
+        c.style.transform = `rotate(${Math.random() * 360}deg)`;
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 4200);
+      }
+    }
+
+    function updateSteps(viewName) {
+      const order = { seats: 1, confirm: 2, payment: 3, ticket: 4 };
+      const n = order[viewName] || 0;
+      document.getElementById('stepWrap').classList.toggle('hidden', !n);
+      document.querySelectorAll('.step-bar i').forEach((bar, i) => bar.style.width = i < n ? '100%' : '0');
+      document.querySelectorAll('#stepLabels span').forEach((s, i) => s.className = i < n ? 'text-white' : '');
+      const titles = { home: 'Movie Night', seats: 'Pilih Kerusi', confirm: 'Maklumat Pelajar', payment: 'Pembayaran', ticket: 'E-Tiket Anda', admin: 'Dashboard Admin' };
+      document.getElementById('headerTitle').textContent = titles[viewName] || 'Movie Night';
+      document.getElementById('brandMark').classList.toggle('hidden', viewName !== 'home');
+    }
+
+    // Poster 3D tilt (desktop)
+    (() => {
+      const card = document.getElementById('posterCard');
+      if (!matchMedia('(pointer:fine)').matches) return;
+      card.addEventListener('pointermove', e => {
+        const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        card.style.transform = `perspective(1000px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg)`;
+      });
+      card.addEventListener('pointerleave', () => card.style.transform = '');
+    })();
+
+    // Receipt drag & drop
+    (() => {
+      const dz = document.getElementById('dropZone'), input = document.getElementById('receiptFileInput');
+      ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('drag'); }));
+      ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('drag'); }));
+      dz.addEventListener('drop', e => {
+        if (!e.dataTransfer.files.length) return;
+        input.files = e.dataTransfer.files;
+        handleReceiptUpload({ target: input });
+      });
+    })();
+
+    // ==================== CLOUD SYNC ====================
     async function syncFromCloud() {
       if (!GAS_URL) return;
-      document.getElementById('syncIndicator').classList.remove('hidden');
+      const ind = document.getElementById('syncIndicator');
+      ind.classList.remove('hidden'); ind.classList.add('flex');
       try {
         const res = await fetch(GAS_URL);
         const data = await res.json();
@@ -361,33 +634,55 @@
           if (currentView === 'seats') renderSeatMap();
           if (currentView === 'admin') loadAdminData();
         }
-      } catch (e) { console.error(e); } finally { document.getElementById('syncIndicator').classList.add('hidden'); }
+      } catch (e) { console.error(e); } finally { ind.classList.add('hidden'); ind.classList.remove('flex'); }
     }
 
     async function postToCloud(payload) {
       if (!GAS_URL) return null;
-      document.getElementById('syncIndicator').classList.remove('hidden');
+      const ind = document.getElementById('syncIndicator');
+      ind.classList.remove('hidden'); ind.classList.add('flex');
       try {
         const res = await fetch(GAS_URL, { method: 'POST', body: JSON.stringify(payload) });
         return await res.json();
-      } catch (e) { return null; } finally { document.getElementById('syncIndicator').classList.add('hidden'); }
+      } catch (e) { return null; } finally { ind.classList.add('hidden'); ind.classList.remove('flex'); }
     }
 
+    // ==================== RENDER ====================
     function renderMovieDetails() {
-      document.getElementById('homePosterImg').src = movieConfig.posterUrl;
+      const img = document.getElementById('homePosterImg');
+      if (img.getAttribute('src') !== movieConfig.posterUrl) {
+        img.style.opacity = 0;
+        img.onload = () => { img.style.transition = 'opacity .8s, transform 1.2s'; img.style.opacity = 1; document.getElementById('posterBox').classList.remove('skeleton'); };
+        img.src = movieConfig.posterUrl;
+      }
+      const amb = document.getElementById('ambient');
+      amb.style.backgroundImage = `url("${movieConfig.posterUrl}")`;
+      amb.classList.add('on');
+
       document.getElementById('homeMovieTitle').textContent = movieConfig.title;
       document.getElementById('homeGenreText').textContent = movieConfig.genre;
       document.getElementById('homeTimeText').textContent = movieConfig.time;
       document.getElementById('seatMovieTitle').textContent = movieConfig.title;
       document.getElementById('ticketMovieTitle').textContent = movieConfig.title;
       document.getElementById('existingTicketBanner').classList.toggle('hidden', !(activeTicketRef && bookings.some(b => b.ref === activeTicketRef)));
+
+      const taken = new Set([...Object.keys(getSeatGenderMap()), ...lockedSeats]).size;
+      const free = TOTAL_SEATS - taken, pct = Math.round(free / TOTAL_SEATS * 100);
+      document.getElementById('homeAvailText').textContent = `${free} Kerusi Kosong`;
+      document.getElementById('homeAvailPct').textContent = `${free}/${TOTAL_SEATS} (${pct}%)`;
+      const bar = document.getElementById('homeAvailBar');
+      bar.style.width = pct + '%';
+      bar.style.background = pct < 20 ? 'linear-gradient(90deg,#ff3d6e,#ff7a45)' : pct < 50 ? 'linear-gradient(90deg,#ffc24b,#ff7a45)' : 'linear-gradient(90deg,#34e3a4,#3ad7f5)';
     }
 
     function goToView(viewName) {
       ['home', 'seats', 'confirm', 'payment', 'ticket', 'admin'].forEach(v => document.getElementById(`view-${v}`).classList.add('hidden'));
-      document.getElementById(`view-${viewName}`).classList.remove('hidden');
+      const el = document.getElementById(`view-${viewName}`);
+      el.classList.remove('hidden');
+      if (viewName !== 'home') { el.classList.remove('view-enter'); void el.offsetWidth; el.classList.add('view-enter'); }
       currentView = viewName;
       document.getElementById('backBtn').classList.toggle('hidden', viewName === 'home');
+      updateSteps(viewName);
 
       if (viewName === 'home') renderMovieDetails();
       else if (viewName === 'seats') renderSeatMap();
@@ -398,7 +693,7 @@
         const total = selectedSeats.length * PRICE_PER_SEAT;
         document.getElementById('qrAmountDisplay').textContent = `RM ${total}.00`;
         document.getElementById('paymentQrImg').src = movieConfig.paymentQrUrl || `https://api.qrserver.com/v1/create-qr-code/?size=200x200&color=be185d&data=${encodeURIComponent(`KPTM-KB|RM${total}|${studentData.id}`)}`;
-        startTimer(300);
+        startTimer(PAYMENT_SECONDS);
       } else if (viewName === 'ticket') renderActiveTicket();
       else if (viewName === 'admin') loadAdminData();
 
@@ -418,53 +713,39 @@
       return map;
     }
 
+    function buildRow(rowLabel, makeSeat) {
+      const rowDiv = document.createElement('div');
+      rowDiv.className = 'seat-row-grid';
+      rowDiv.innerHTML = `<span class="text-[9.5px] font-bold text-slate-600 text-center">${rowLabel}</span>`;
+      for (let seatNum = 1; seatNum <= SEATS_PER_ROW; seatNum++) {
+        if (seatNum === 3 || seatNum === 7) rowDiv.insertAdjacentHTML('beforeend', `<div class="aisle"></div>`);
+        rowDiv.appendChild(makeSeat(`${rowLabel}${seatNum}`, seatNum));
+      }
+      rowDiv.insertAdjacentHTML('beforeend', `<span class="text-[9.5px] font-bold text-slate-600 text-center">${rowLabel}</span>`);
+      return rowDiv;
+    }
+
     function renderSeatMap() {
       const container = document.getElementById('seat-map');
       container.innerHTML = '';
       const seatGenderMap = getSeatGenderMap();
       const unavailableCount = new Set([...Object.keys(seatGenderMap), ...lockedSeats]).size;
-      document.getElementById('availableCount').textContent = `${160 - unavailableCount}/160 kosong`;
+      document.getElementById('availableCount').textContent = `${TOTAL_SEATS - unavailableCount}/${TOTAL_SEATS} kosong`;
 
-      ROWS.forEach(rowLabel => {
-        const rowDiv = document.createElement('div');
-        rowDiv.className = 'seat-row-grid';
-        rowDiv.innerHTML = `<span class="text-[10px] font-bold text-slate-500 text-center">${rowLabel}</span>`;
-
-        for (let seatNum = 1; seatNum <= SEATS_PER_ROW; seatNum++) {
-          if (seatNum === 3 || seatNum === 7) rowDiv.insertAdjacentHTML('beforeend', `<div class="h-full border-x border-dashed border-white/10"></div>`);
-          const seatId = `${rowLabel}${seatNum}`;
-          const bookedGender = seatGenderMap[seatId];
-          const isLocked = lockedSeats.includes(seatId);
-          const isSelected = selectedSeats.includes(seatId);
-
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          if (isLocked) {
-            btn.disabled = true;
-            btn.className = 'aspect-square rounded-md bg-amber-500/20 border border-amber-500/50 text-[9px] text-amber-300 flex items-center justify-center cursor-not-allowed';
-            btn.textContent = '🔒';
-          } else if (bookedGender === 'Lelaki') {
-            btn.disabled = true;
-            btn.className = 'aspect-square rounded-md bg-sky-500/80 border border-sky-400 text-[9px] font-bold text-white flex items-center justify-center cursor-not-allowed';
-            btn.textContent = 'L';
-          } else if (bookedGender === 'Perempuan') {
-            btn.disabled = true;
-            btn.className = 'aspect-square rounded-md bg-pink-500/80 border border-pink-400 text-[9px] font-bold text-white flex items-center justify-center cursor-not-allowed';
-            btn.textContent = 'P';
-          } else if (isSelected) {
-            btn.className = 'aspect-square rounded-md bg-emerald-500 border border-emerald-300 text-[9px] font-bold text-slate-950 shadow-md flex items-center justify-center scale-105 transition';
-            btn.textContent = seatNum;
-            btn.onclick = () => toggleSeat(seatId);
-          } else {
-            btn.className = 'aspect-square rounded-md bg-slate-800/80 hover:bg-slate-700 border border-slate-600/70 text-[9px] text-slate-300 flex items-center justify-center transition';
-            btn.textContent = seatNum;
-            btn.onclick = () => toggleSeat(seatId);
-          }
-          rowDiv.appendChild(btn);
-        }
-        rowDiv.insertAdjacentHTML('beforeend', `<span class="text-[10px] font-bold text-slate-500 text-center">${rowLabel}</span>`);
-        container.appendChild(rowDiv);
-      });
+      ROWS.forEach(rowLabel => container.appendChild(buildRow(rowLabel, (seatId, seatNum) => {
+        const bookedGender = seatGenderMap[seatId];
+        const isLocked = lockedSeats.includes(seatId);
+        const isSelected = selectedSeats.includes(seatId);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('aria-label', `Kerusi ${seatId}`);
+        if (isLocked) { btn.disabled = true; btn.className = 'seat seat-lock'; btn.innerHTML = '<svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><path d="M6 10V8a6 6 0 1112 0v2h1a1 1 0 011 1v10a1 1 0 01-1 1H5a1 1 0 01-1-1V11a1 1 0 011-1h1zm2 0h8V8a4 4 0 10-8 0v2z"/></svg>'; }
+        else if (bookedGender === 'Lelaki') { btn.disabled = true; btn.className = 'seat seat-m'; btn.textContent = 'L'; }
+        else if (bookedGender === 'Perempuan') { btn.disabled = true; btn.className = 'seat seat-f'; btn.textContent = 'P'; }
+        else if (isSelected) { btn.className = 'seat seat-sel'; btn.textContent = seatNum; btn.onclick = () => toggleSeat(seatId); }
+        else { btn.className = 'seat seat-free'; btn.textContent = seatNum; btn.onclick = () => toggleSeat(seatId); }
+        return btn;
+      })));
 
       const count = selectedSeats.length;
       document.getElementById('selectedCount').textContent = count;
@@ -475,7 +756,8 @@
 
     function toggleSeat(seatId) {
       if (selectedSeats.includes(seatId)) selectedSeats = selectedSeats.filter(s => s !== seatId);
-      else { if (selectedSeats.length >= 6) return alert('Maksimum 6 kerusi.'); selectedSeats.push(seatId); }
+      else { if (selectedSeats.length >= 6) { haptic([20, 40, 20]); return toast('Maksimum 6 kerusi bagi setiap tempahan.', 'error'); } selectedSeats.push(seatId); }
+      haptic();
       renderSeatMap();
     }
 
@@ -493,12 +775,15 @@
     function handleReceiptUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
+      if (!file.type.startsWith('image/')) return toast('Sila pilih fail gambar sahaja.', 'error');
+      document.getElementById('dropTitle').textContent = file.name;
       const reader = new FileReader();
       reader.onload = (evt) => {
         uploadedReceiptB64 = evt.target.result;
         const prev = document.getElementById('receiptPreview');
         prev.src = uploadedReceiptB64;
         prev.classList.remove('hidden');
+        prev.classList.add('view-enter');
       };
       reader.readAsDataURL(file);
     }
@@ -506,9 +791,17 @@
     function startTimer(duration) {
       clearInterval(countdownInterval);
       let timer = duration;
-      countdownInterval = setInterval(() => {
+      const ring = document.getElementById('timerRing'), C = 150.8;
+      const draw = () => {
         document.getElementById('timerText').textContent = `${String(Math.floor(timer / 60)).padStart(2, '0')}:${String(timer % 60).padStart(2, '0')}`;
-        if (--timer < 0) { clearInterval(countdownInterval); alert('Masa tamat.'); goToView('seats'); }
+        ring.style.strokeDashoffset = C * (1 - timer / duration);
+        ring.setAttribute('stroke', timer <= 60 ? '#ff3d6e' : '#ffc24b');
+      };
+      draw();
+      countdownInterval = setInterval(() => {
+        timer--;
+        draw();
+        if (timer <= 0) { clearInterval(countdownInterval); toast('Masa pembayaran tamat. Sila pilih semula.', 'error'); goToView('seats'); }
       }, 1000);
     }
 
@@ -517,7 +810,7 @@
       clearInterval(countdownInterval);
       const btn = document.getElementById('confirmPayBtn');
       btn.disabled = true;
-      btn.textContent = 'Menghantar Resit...';
+      btn.innerHTML = '<svg class="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity=".25"/><path d="M22 12a10 10 0 00-10-10" stroke="currentColor" stroke-width="3"/></svg> Menghantar Resit...';
 
       const bookingRef = 'KPTM-' + Math.floor(100000 + Math.random() * 900000);
       const newBooking = {
@@ -536,8 +829,14 @@
       uploadedReceiptB64 = null;
       btn.disabled = false;
       btn.textContent = 'Hantar Resit & Jana E-Tiket';
+      document.getElementById('receiptPreview').classList.add('hidden');
+      document.getElementById('dropTitle').textContent = 'Tekan untuk muat naik resit';
+      e.target.reset();
       selectedSeats = [];
       goToView('ticket');
+      confetti();
+      haptic([30, 50, 30]);
+      toast('E-tiket berjaya dijana!', 'success');
     }
 
     function renderActiveTicket() {
@@ -548,16 +847,17 @@
       document.getElementById('ticketSeats').textContent = ticket.seats.join(', ');
       document.getElementById('ticketCode').textContent = ticket.ref;
       document.getElementById('ticketGenderBadge').textContent = ticket.gender;
+      document.getElementById('ticketQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=0&data=${encodeURIComponent(ticket.ref + '|' + ticket.id)}`;
 
       const statusBox = document.getElementById('ticketStatusBox');
       const scanBtn = document.getElementById('scanEntranceBtn');
       if (ticket.status === 'Checked-In') {
-        statusBox.className = 'p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-center';
-        statusBox.innerHTML = `<span class="inline-flex items-center gap-1.5 text-sm font-extrabold text-emerald-400"><i data-lucide="check-circle-2" class="w-5 h-5"></i> SAH MASUK AUDITORIUM</span>`;
+        statusBox.className = 'p-3.5 rounded-2xl bg-emerald-400/10 border border-emerald-400/35 text-center';
+        statusBox.innerHTML = `<span class="inline-flex items-center gap-1.5 text-sm font-extrabold text-emerald-300"><i data-lucide="badge-check" class="w-5 h-5"></i> SAH MASUK AUDITORIUM</span>`;
         scanBtn.classList.add('hidden');
       } else {
-        statusBox.className = 'p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-center';
-        statusBox.innerHTML = `<span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-400"><i data-lucide="clock" class="w-4 h-4"></i> Menunggu Pengesahan Pintu Masuk</span>`;
+        statusBox.className = 'p-3.5 rounded-2xl bg-amber-400/[.08] border border-amber-400/25 text-center';
+        statusBox.innerHTML = `<span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300"><i data-lucide="hourglass" class="w-4 h-4"></i> Menunggu Pengesahan Pintu Masuk</span>`;
         scanBtn.classList.remove('hidden');
       }
       lucide.createIcons();
@@ -568,7 +868,7 @@
       try {
         html5QrCode = new Html5Qrcode("qr-reader");
         html5QrCode.start({ facingMode: "environment" }, { fps: 10, qrbox: 200 }, (txt) => verifyEntranceCode(txt), () => {})
-          .catch(() => { document.getElementById('qr-reader').innerHTML = '<p class="p-4 text-center text-rose-400">Kamera tidak dapat diakses. Gunakan butang Simulasi.</p>'; });
+          .catch(() => { document.getElementById('qr-reader').innerHTML = '<p class="p-4 text-center text-rose-300">Kamera tidak dapat diakses. Gunakan butang Simulasi.</p>'; });
       } catch (e) {}
     }
 
@@ -578,7 +878,9 @@
     }
 
     async function verifyEntranceCode(code) {
-      if (code.trim() === ENTRANCE_SECRET_CODE) {
+      // Accept the raw secret or the check-in URL encoded in the entrance QR
+      const ok = code.trim() === ENTRANCE_SECRET_CODE || code.includes(`checkin=${ENTRANCE_SECRET_CODE}`);
+      if (ok) {
         const idx = bookings.findIndex(b => b.ref === activeTicketRef);
         if (idx !== -1) {
           bookings[idx].status = 'Checked-In';
@@ -587,96 +889,97 @@
         }
         closeScannerModal();
         renderActiveTicket();
-      } else alert('Kod QR tidak sah!');
+        confetti();
+        toast('Selamat menonton! Kemasukan disahkan.', 'success');
+      } else toast('Kod QR tidak sah!', 'error');
     }
 
     // ==================== ADMIN FUNCTIONS ====================
-    function openAdminModal() { document.getElementById('adminLoginModal').classList.remove('hidden'); }
+    function openAdminModal() { document.getElementById('adminLoginModal').classList.remove('hidden'); setTimeout(() => document.getElementById('adminPasswordInput').focus(), 50); }
     function closeAdminModal() { document.getElementById('adminLoginModal').classList.add('hidden'); }
     function verifyAdminPassword(e) {
       e.preventDefault();
-      if (document.getElementById('adminPasswordInput').value === '1234') { closeAdminModal(); goToView('admin'); }
-      else alert('Kata laluan salah!');
+      const input = document.getElementById('adminPasswordInput');
+      if (input.value === '1234') { input.value = ''; closeAdminModal(); goToView('admin'); }
+      else { input.value = ''; haptic([20, 40, 20]); toast('Kata laluan salah!', 'error'); }
     }
 
     function switchAdminTab(tab) {
       ['movie', 'lock', 'bookings', 'qr'].forEach(t => {
         document.getElementById(`admin-tab-${t}`).classList.add('hidden');
-        document.getElementById(`tab-btn-${t}`).className = 'py-2 rounded-lg text-[11px] font-bold text-slate-400';
+        document.getElementById(`tab-btn-${t}`).classList.remove('active');
       });
       document.getElementById(`admin-tab-${tab}`).classList.remove('hidden');
-      document.getElementById(`tab-btn-${tab}`).className = 'py-2 rounded-lg text-[11px] font-bold bg-rose-600 text-white';
+      document.getElementById(`tab-btn-${tab}`).classList.add('active');
       if (tab === 'lock') renderAdminLockMap();
     }
 
     function loadAdminData() {
-      document.getElementById('adminMovieTitle').value = movieConfig.title;
-      document.getElementById('adminMovieGenre').value = movieConfig.genre;
-      document.getElementById('adminMovieTime').value = movieConfig.time;
+      const titleEl = document.getElementById('adminMovieTitle');
+      if (document.activeElement !== titleEl) {
+        titleEl.value = movieConfig.title;
+        document.getElementById('adminMovieGenre').value = movieConfig.genre;
+        document.getElementById('adminMovieTime').value = movieConfig.time;
+      }
 
       const totalSeatsSold = Object.keys(getSeatGenderMap()).length;
       document.getElementById('statTotalBookings').textContent = bookings.length;
-      document.getElementById('statTotalSeats').textContent = `${totalSeatsSold}/160`;
+      document.getElementById('statTotalSeats').textContent = `${totalSeatsSold}/${TOTAL_SEATS}`;
       document.getElementById('statCheckedIn').textContent = bookings.filter(b => b.status === 'Checked-In').length;
 
+      const q = (document.getElementById('adminSearch').value || '').trim().toLowerCase();
       const listEl = document.getElementById('adminBookingsList');
       listEl.innerHTML = '';
+      let shown = 0;
       bookings.forEach((b, index) => {
+        const hay = `${b.name} ${b.id} ${b.seats.join(' ')} ${b.ref}`.toLowerCase();
+        if (q && !hay.includes(q)) return;
+        shown++;
         const isFemale = b.gender === 'Perempuan';
-        const resitLink = b.receiptUrl ? `<a href="${b.receiptUrl}" target="_blank" class="text-[10px] text-emerald-400 underline font-semibold ml-2">Lihat Resit</a>` : '';
+        const checked = b.status === 'Checked-In';
+        const resitLink = b.receiptUrl ? `<a href="${esc(b.receiptUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[10px] text-cyan-300 font-semibold hover:underline"><i data-lucide="receipt" class="w-3 h-3"></i>Resit</a>` : '';
         listEl.insertAdjacentHTML('beforeend', `
-          <div class="glass-card rounded-xl p-3 flex justify-between items-center gap-2">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <p class="text-xs font-bold text-white truncate">${b.name}</p>
-                <span class="px-2 py-0.5 rounded text-[9px] font-bold ${isFemale ? 'bg-pink-500/20 text-pink-400' : 'bg-sky-500/20 text-sky-400'}">${b.gender || 'Lelaki'}</span>
+          <div class="glass rounded-2xl p-3.5 flex justify-between items-center gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-10 h-10 rounded-xl grid place-items-center shrink-0 text-xs font-extrabold ${isFemale ? 'bg-pink-500/15 text-pink-300' : 'bg-sky-500/15 text-sky-300'}">${esc((b.name || '?').trim().charAt(0).toUpperCase())}</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <p class="text-xs font-bold text-white truncate">${esc(b.name)}</p>
+                  ${checked ? '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-emerald-400/15 text-emerald-300">MASUK</span>' : ''}
+                </div>
+                <p class="text-[10.5px] text-slate-400 truncate mono">${esc(b.id)} · <strong class="text-white">${esc(b.seats.join(', '))}</strong></p>
+                <div class="flex items-center gap-2 mt-0.5"><span class="text-[10px] text-slate-500 mono">${esc(b.ref)}</span>${resitLink}</div>
               </div>
-              <p class="text-[11px] text-slate-400">${b.id} • <strong class="text-white">${b.seats.join(', ')}</strong> ${resitLink}</p>
             </div>
-            <button onclick="deleteBooking(${index}, '${b.ref}')" class="p-2 rounded-lg bg-rose-500/10 text-rose-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            <button onclick="deleteBooking(${index}, '${esc(b.ref)}')" aria-label="Padam" class="w-9 h-9 grid place-items-center rounded-xl bg-rose-500/10 text-rose-300 hover:bg-rose-500/20 shrink-0"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
           </div>
         `);
       });
+      if (!shown) listEl.innerHTML = `<div class="text-center py-10 text-xs text-slate-500"><i data-lucide="inbox" class="w-6 h-6 mx-auto mb-2 opacity-60"></i>${q ? 'Tiada padanan ditemui.' : 'Belum ada tempahan.'}</div>`;
 
-     const baseUrl = window.location.href.split('?')[0];
-const checkinUrl = `${baseUrl}?checkin=${ENTRANCE_SECRET_CODE}`;
-document.getElementById('adminEntranceQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(checkinUrl)}`;
+      const baseUrl = window.location.href.split('?')[0];
+      const checkinUrl = `${baseUrl}?checkin=${ENTRANCE_SECRET_CODE}`;
+      document.getElementById('adminEntranceQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(checkinUrl)}`;
+      lucide.createIcons();
     }
 
     function renderAdminLockMap() {
       const container = document.getElementById('admin-lock-map');
       container.innerHTML = '';
       const bookedMap = getSeatGenderMap();
-
-      ROWS.forEach(rowLabel => {
-        const rowDiv = document.createElement('div');
-        rowDiv.className = 'seat-row-grid';
-        rowDiv.innerHTML = `<span class="text-[10px] font-bold text-slate-500 text-center">${rowLabel}</span>`;
-        for (let seatNum = 1; seatNum <= SEATS_PER_ROW; seatNum++) {
-          if (seatNum === 3 || seatNum === 7) rowDiv.insertAdjacentHTML('beforeend', `<div class="h-full border-x border-dashed border-white/10"></div>`);
-          const seatId = `${rowLabel}${seatNum}`;
-          const isBooked = !!bookedMap[seatId];
-          const isLocked = lockedSeats.includes(seatId);
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          if (isBooked) {
-            btn.disabled = true;
-            btn.className = 'aspect-square rounded-md bg-slate-800/40 text-[9px] text-slate-600 flex items-center justify-center';
-            btn.textContent = '✕';
-          } else if (isLocked) {
-            btn.className = 'aspect-square rounded-md bg-amber-500/30 border border-amber-400 text-[9px] text-amber-300 flex items-center justify-center';
-            btn.textContent = '🔒';
-            btn.onclick = () => { lockedSeats = lockedSeats.filter(s => s !== seatId); renderAdminLockMap(); };
-          } else {
-            btn.className = 'aspect-square rounded-md bg-slate-800 border border-slate-600 text-[9px] text-slate-300 flex items-center justify-center';
-            btn.textContent = seatNum;
-            btn.onclick = () => { lockedSeats.push(seatId); renderAdminLockMap(); };
-          }
-          rowDiv.appendChild(btn);
+      ROWS.forEach(rowLabel => container.appendChild(buildRow(rowLabel, (seatId, seatNum) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        if (bookedMap[seatId]) { btn.disabled = true; btn.className = 'seat seat-x'; btn.textContent = '✕'; }
+        else if (lockedSeats.includes(seatId)) {
+          btn.className = 'seat seat-lock !cursor-pointer'; btn.textContent = '🔒';
+          btn.onclick = () => { lockedSeats = lockedSeats.filter(s => s !== seatId); haptic(); renderAdminLockMap(); };
+        } else {
+          btn.className = 'seat seat-free'; btn.textContent = seatNum;
+          btn.onclick = () => { lockedSeats.push(seatId); haptic(); renderAdminLockMap(); };
         }
-        rowDiv.insertAdjacentHTML('beforeend', `<span class="text-[10px] font-bold text-slate-500 text-center">${rowLabel}</span>`);
-        container.appendChild(rowDiv);
-      });
+        return btn;
+      })));
     }
 
     async function saveLockedSeats() {
@@ -685,7 +988,7 @@ document.getElementById('adminEntranceQrImg').src = `https://api.qrserver.com/v1
       localStorage.setItem('kptm_locked_seats', JSON.stringify(lockedSeats));
       await postToCloud({ action: 'updateLockedSeats', lockedSeats });
       btn.textContent = 'Simpan';
-      alert('Kerusi dikunci berjaya disimpan!');
+      toast('Kerusi dikunci berjaya disimpan!', 'success');
     }
 
     function handlePosterUpload(e) {
@@ -728,8 +1031,8 @@ document.getElementById('adminEntranceQrImg').src = `https://api.qrserver.com/v1
       uploadedPosterB64 = null; uploadedQrB64 = null;
 
       btn.disabled = false;
-      btn.textContent = 'Simpan & Kemas Kini';
-      alert('Berjaya dikemas kini!');
+      btn.textContent = 'Simpan Semua Tetapan';
+      toast('Tetapan berjaya dikemas kini!', 'success');
       renderMovieDetails();
     }
 
@@ -739,48 +1042,51 @@ document.getElementById('adminEntranceQrImg').src = `https://api.qrserver.com/v1
       localStorage.setItem('kptm_bookings', JSON.stringify(bookings));
       await postToCloud({ action: 'deleteBooking', ref });
       loadAdminData();
+      toast('Tempahan dipadam.', 'info');
+    }
+
+    async function handleAutoCheckInFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const checkinCode = params.get('checkin');
+
+      if (checkinCode === ENTRANCE_SECRET_CODE) {
+        // Bersihkan URL selepas dibaca
+        window.history.replaceState({}, document.title, window.location.pathname);
+
+        if (activeTicketRef) {
+          const idx = bookings.findIndex(b => b.ref === activeTicketRef);
+          if (idx !== -1) {
+            bookings[idx].status = 'Checked-In';
+            localStorage.setItem('kptm_bookings', JSON.stringify(bookings));
+            await postToCloud({ action: 'checkIn', ref: activeTicketRef });
+          }
+          goToView('ticket');
+          confetti();
+        } else {
+          // Jika pelajar guna browser lain / tiada rekod dalam telefon
+          const matrix = prompt('Masukkan No. Matrik anda untuk pengesahan tiket:');
+          if (matrix) {
+            await syncFromCloud();
+            const found = bookings.find(b => b.id.toUpperCase() === matrix.trim().toUpperCase());
+            if (found) {
+              found.status = 'Checked-In';
+              activeTicketRef = found.ref;
+              localStorage.setItem('kptm_active_ticket', found.ref);
+              localStorage.setItem('kptm_bookings', JSON.stringify(bookings));
+              await postToCloud({ action: 'checkIn', ref: found.ref });
+              goToView('ticket');
+              confetti();
+            } else {
+              toast('Tempahan untuk No. Matrik tersebut tidak ditemui.', 'error');
+            }
+          }
+        }
+      }
     }
 
     renderMovieDetails();
     syncFromCloud();
-    async function handleAutoCheckInFromUrl() {
-  const params = new URLSearchParams(window.location.search);
-  const checkinCode = params.get('checkin');
-
-  if (checkinCode === ENTRANCE_SECRET_CODE) {
-    // Bersihkan URL selepas dibaca
-    window.history.replaceState({}, document.title, window.location.pathname);
-
-    if (activeTicketRef) {
-      const idx = bookings.findIndex(b => b.ref === activeTicketRef);
-      if (idx !== -1) {
-        bookings[idx].status = 'Checked-In';
-        localStorage.setItem('kptm_bookings', JSON.stringify(bookings));
-        await postToCloud({ action: 'checkIn', ref: activeTicketRef });
-      }
-      goToView('ticket');
-    } else {
-      // Jika pelajar guna browser lain / tiada rekod dalam telefon
-      const matrix = prompt('Masukkan No. Matrik anda untuk pengesahan tiket:');
-      if (matrix) {
-        await syncFromCloud();
-        const found = bookings.find(b => b.id.toUpperCase() === matrix.trim().toUpperCase());
-        if (found) {
-          found.status = 'Checked-In';
-          activeTicketRef = found.ref;
-          localStorage.setItem('kptm_active_ticket', found.ref);
-          localStorage.setItem('kptm_bookings', JSON.stringify(bookings));
-          await postToCloud({ action: 'checkIn', ref: found.ref });
-          goToView('ticket');
-        } else {
-          alert('Tempahan untuk No. Matrik tersebut tidak ditemui.');
-        }
-      }
-    }
-  }
-}
-
-handleAutoCheckInFromUrl();
+    handleAutoCheckInFromUrl();
     lucide.createIcons();
   </script>
 </body>
